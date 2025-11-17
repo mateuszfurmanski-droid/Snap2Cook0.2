@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Snap2Cook – Gotuj z lodówki</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #0b0b0f;
+      color: #f5f5f5;
+    }
+
+    .app {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    header {
+      margin-bottom: 20px;
+      border-bottom: 1px solid #262637;
+      padding-bottom: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: #a0a0b5;
+    }
+
+    .card {
+      background: #14141f;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #232334;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #c2c2dd;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #323247;
+      background: #0f0f18;
+      color: #f5f5f5;
+      font-size: 0.95rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: #4b7cff;
+      color: #fff;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .btn-secondary {
+      background: #26263b;
+      margin-left: 8px;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      color: #a0a0b5;
+    }
+
+    .status.error {
+      color: #ff6b81;
+    }
+
+    .preview-multi {
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #262637;
+      padding: 6px;
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #0f0f18;
+    }
+
+    .preview-thumb {
+      width: 80px;
+      height: 80px;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #33334a;
+    }
+
+    .preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .result-box {
+      background: #10101a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid #232334;
+      min-height: 80px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+
+    .result-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: #d6d6f7;
+    }
+
+    .debug-area {
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 0.78rem;
+      max-height: 220px;
+      overflow: auto;
+      background: #050509;
+      border-radius: 8px;
+      border: 1px solid #2b2b3b;
+      padding: 8px;
+      white-space: pre-wrap;
+    }
+
+    .recipe-card {
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #323247;
+      background: #151522;
+    }
+
+    .recipe-card.done {
+      border-color: #3ddc84;
+      background: #122117;
+    }
+
+    .recipe-text {
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+    }
+
+    .recipe-toggle {
+      margin-top: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    .counter {
+      font-size: 0.8rem;
+      color: #77779b;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Snap2Cook – Gotuj z lodówki</h1>
+      <p>
+        Wiele zdjęć analizowane RAZEM ➜ jedna lista produktów ➜ 3 wspólne przepisy, które możesz oznaczać jako zrobione.
+      </p>
+    </header>
+
+    <!-- API KEY -->
+    <section class="card">
+      <h2>1. Połączenie z AI</h2>
+      <label for="apiKey">OpenAI API key</label>
+      <input type="text" id="apiKey" placeholder="wklej swój API key" />
+      <small>Klucz zostaje tylko w tej przeglądarce (dev). W produkcji będzie na serwerze.</small>
+    </section>
+
+    <!-- ZDJĘCIA -->
+    <section class="card">
+      <h2>2. Zdjęcia lodówki / szafek / zamrażarki</h2>
+      <label for="imageInput">
+        Wybierz kilka zdjęć (CTRL / SHIFT). Wszystkie zostaną przeanalizowane RAZEM.
+      </label>
+      <input type="file" id="imageInput" accept="image/*" multiple />
+
+      <button id="analyzeBtn">Analizuj zdjęcia</button>
+      <button id="clearBtn" class="btn-secondary">Wyczyść</button>
+
+      <div id="status" class="status"></div>
+      <div id="usageCounter" class="counter"></div>
+
+      <div class="preview-multi" id="imagePreview"></div>
+    </section>
+
+    <!-- WYNIKI -->
+    <section class="card">
+      <h2>3. Wyniki analizy</h2>
+      <div class="results-grid">
+        <div class="result-box">
+          <h3>Rozpoznane produkty</h3>
+          <div id="productsContent">Brak danych – przeanalizuj zdjęcia.</div>
+        </div>
+        <div class="result-box">
+          <h3>Propozycje dań</h3>
+          <div id="recipesContent">Brak danych – przeanalizuj zdjęcia.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEBUG -->
+    <section class="card">
+      <h2>Debug: surowa odpowiedź z AI</h2>
+      <div id="debug" class="debug-area"></div>
+    </section>
+  </div>
+
+  <script>
+    const apiKeyInput = document.getElementById("apiKey");
+    const imageInput = document.getElementById("imageInput");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const statusEl = document.getElementById("status");
+    const usageCounterEl = document.getElementById("usageCounter");
+    const imagePreview = document.getElementById("imagePreview");
+
+    const productsContent = document.getElementById("productsContent");
+    const recipesContent = document.getElementById("recipesContent");
+    const debugEl = document.getElementById("debug");
+
+    let analysisCount = 0;
+    const recipeState = {}; // "idx" -> true/false
+
+    function setStatus(msg, error = false) {
+      statusEl.textContent = msg || "";
+      statusEl.className = "status" + (error ? " error" : "");
+    }
+
+    function updateUsageCounter() {
+      if (!analysisCount) {
+        usageCounterEl.textContent = "";
+        return;
+      }
+      usageCounterEl.textContent = "Analiz wykonanych w tej sesji: " + analysisCount;
+    }
+
+    // MINIATURKI
+    imageInput.addEventListener("change", () => {
+      const files = Array.from(imageInput.files || []);
+      imagePreview.innerHTML = "";
+
+      if (!files.length) {
+        imagePreview.style.display = "none";
+        return;
+      }
+
+      imagePreview.style.display = "flex";
+
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const wrap = document.createElement("div");
+          wrap.className = "preview-thumb";
+          const img = document.createElement("img");
+          img.src = e.target.result;
+          wrap.appendChild(img);
+          imagePreview.appendChild(wrap);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    function readFilesAsDataUrls(files) {
+      return Promise.all(
+        files.map(
+          (file) =>
+            new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = (e) => resolve(e.target.result);
+              r.onerror = reject;
+              r.readAsDataURL(file);
+            })
+        )
+      );
+    }
+
+    analyzeBtn.addEventListener("click", async () => {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        setStatus("Podaj API key.", true);
+        return;
+      }
+
+      const files = Array.from(imageInput.files || []);
+      if (!files.length) {
+        setStatus("Wybierz co najmniej jedno zdjęcie.", true);
+        return;
+      }
+
+      productsContent.textContent = "Analizuję...";
+      recipesContent.textContent = "Analizuję...";
+      debugEl.textContent = "";
+      Object.keys(recipeState).forEach((k) => delete recipeState[k]);
+
+      analyzeBtn.disabled = true;
+      clearBtn.disabled = true;
+
+      try {
+        setStatus("Analizuję wszystkie zdjęcia razem...");
+        const dataUrls = await readFilesAsDataUrls(files);
+
+        const responseText = await callOpenAI(apiKey, dataUrls);
+        debugEl.textContent = responseText;
+
+        const { products, recipes } = parseModelOutput(responseText);
+
+        renderProducts(products);
+        renderRecipes(recipes);
+
+        analysisCount++;
+        updateUsageCounter();
+        setStatus("Gotowe ✔");
+      } catch (err) {
+        console.error(err);
+        setStatus("Błąd: " + err.message, true);
+        productsContent.textContent = "Błąd analizy.";
+        recipesContent.textContent = "Błąd analizy.";
+      } finally {
+        analyzeBtn.disabled = false;
+        clearBtn.disabled = false;
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      imageInput.value = "";
+      imagePreview.innerHTML = "";
+      imagePreview.style.display = "none";
+      productsContent.textContent = "Brak danych – przeanalizuj zdjęcia.";
+      recipesContent.textContent = "Brak danych – przeanalizuj zdjęcia.";
+      debugEl.textContent = "";
+      setStatus("");
+      Object.keys(recipeState).forEach((k) => delete recipeState[k]);
+    });
+
+    async function callOpenAI(apiKey, imageUrls) {
+      const prompt = `
+Jesteś asystentem kuchennym. Dostajesz KILKA zdjęć z kuchni (lodówka, szafki, zamrażarka, blat).
+
+Twoje zadania:
+1) Z wszystkich zdjęć razem wypisz produkty w sekcji "Produkty:" (lista wypunktowana).
+2) W sekcji "Przepisy:" zaproponuj DOKŁADNIE 3 proste dania, które można zrobić z tych produktów.
+   Możesz założyć, że w domu są zawsze: sól, pieprz, olej, woda, mąka, podstawowe przyprawy.
+
+FORMAT ODPOWIEDZI (dokładnie):
+
+Produkty:
+- produkt 1
+- produkt 2
+- produkt 3
+
+Przepisy:
+1. NAZWA DANIA
+Opis: krótki opis dania.
+Składniki:
+- składnik 1
+- składnik 2
+Kroki:
+- krok 1
+- krok 2
+
+2. NAZWA DANIA
+Opis: ...
+Składniki:
+- ...
+Kroki:
+- ...
+
+3. NAZWA DANIA
+Opis: ...
+Składniki:
+- ...
+Kroki:
+- ...
+
+Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
+`;
+
+      const contentBlocks = [
+        { type: "text", text: prompt },
+        ...imageUrls.map((url) => ({
+          type: "image_url",
+          image_url: { url },
+        })),
+      ];
+
+      const body = {
+        model: "gpt-4o-mini",
+        temperature: 0.5,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a helpful cooking assistant that extracts ingredients from multiple photos and generates simple recipes in Polish.",
+          },
+          {
+            role: "user",
+            content: contentBlocks,
+          },
+        ],
+      };
+
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + apiKey,
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        const t = await res.text();
+        throw new Error("HTTP " + res.status + ": " + t);
+      }
+
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content || "";
+    }
+
+    function parseModelOutput(text) {
+      const prodRegex = /Produkty:\s*([\s\S]*?)Przepisy:/i;
+      const recipRegex = /Przepisy:\s*([\s\S]*)/i;
+
+      let products = "";
+      let recipes = "";
+
+      if (prodRegex.test(text)) {
+        products = text.match(prodRegex)[1].trim();
+      }
+      if (recipRegex.test(text)) {
+        recipes = text.match(recipRegex)[1].trim();
+      }
+
+      if (!products && !recipes) {
+        return { products: "", recipes: text.trim() };
+      }
+
+      return { products, recipes };
+    }
+
+    function renderProducts(productsText) {
+      if (!productsText) {
+        productsContent.textContent = "Nie udało się rozpoznać produktów.";
+        return;
+      }
+
+      const lines = productsText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const items = lines
+        .filter((l) => l.startsWith("-") || l.startsWith("–") || l.startsWith("*"))
+        .map((l) => l.replace(/^[-–*]\s*/, "").trim())
+        .filter(Boolean);
+
+      if (!items.length) {
+        productsContent.textContent = productsText;
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ul.appendChild(li);
+      });
+
+      productsContent.innerHTML = "";
+      productsContent.appendChild(ul);
+    }
+
+    function renderRecipes(recipesText) {
+      if (!recipesText) {
+        recipesContent.textContent = "Brak propozycji dań.";
+        return;
+      }
+
+      recipesContent.innerHTML = "";
+
+      const parts = recipesText
+        .split(/\n(?=\d+\.\s)/) // "1. ..." "2. ..." "3. ..."
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      if (!parts.length) {
+        const card = createRecipeCard(recipesText, "0");
+        recipesContent.appendChild(card);
+        return;
+      }
+
+      parts.forEach((part, idx) => {
+        const key = String(idx);
+        const card = createRecipeCard(part, key);
+        recipesContent.appendChild(card);
+      });
+    }
+
+    function createRecipeCard(text, key) {
+      const card = document.createElement("div");
+      card.className = "recipe-card";
+
+      const body = document.createElement("div");
+      body.className = "recipe-text";
+      body.textContent = text;
+
+      const btn = document.createElement("button");
+      btn.className = "recipe-toggle";
+      btn.type = "button";
+
+      function updateUI() {
+        const done = !!recipeState[key];
+        if (done) {
+          card.classList.add("done");
+          btn.textContent = "✓ Zrobione";
+        } else {
+          card.classList.remove("done");
+          btn.textContent = "Oznacz jako zrobione";
+        }
+      }
+
+      btn.addEventListener("click", () => {
+        recipeState[key] = !recipeState[key];
+        updateUI();
+      });
+
+      updateUI();
+
+      card.appendChild(body);
+      card.appendChild(btn);
+      return card;
+    }
+  </script>
+</body>
+</html>
