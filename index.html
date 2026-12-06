@@ -58,6 +58,7 @@
     }
 
     input[type="text"],
+    input[type="password"],
     input[type="file"] {
       width: 100%;
       box-sizing: border-box;
@@ -90,6 +91,52 @@
       background: #26263b;
       margin-left: 8px;
     }
+
+    .picker-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    @media (max-width: 560px) { .picker-row { grid-template-columns: 1fr; } }
+    .picker-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      padding: 14px 16px;
+      box-sizing: border-box;
+      border-radius: 999px;
+      background: #4b7cff;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .picker-btn.camera { background: #1f9d63; }
+    .picker-btn:active { filter: brightness(1.15); }
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .preview-thumb { position: relative; }
+    .preview-remove {
+      position: absolute; top: 2px; right: 2px;
+      width: 28px; height: 28px; min-height: 28px;
+      padding: 0; margin: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,.75);
+      font-size: 1rem; line-height: 1;
+    }
+    details.debug-details summary { cursor: pointer; color: #a0a0b5; }
 
     .status {
       font-size: 0.85rem;
@@ -258,24 +305,25 @@
     <section class="card">
       <h2>1. Połączenie z AI</h2>
       <label for="apiKey">OpenAI API key</label>
-      <input type="text" id="apiKey" placeholder="wklej swój API key" />
+      <input type="password" id="apiKey" placeholder="wklej swój API key" autocomplete="off" autocapitalize="none" spellcheck="false" />
       <small>Klucz zostaje tylko w tej przeglądarce (dev). W produkcji będzie na serwerze.</small>
     </section>
 
     <!-- ZDJĘCIA -->
     <section class="card">
       <h2>2. Zdjęcia lodówki / szafek / zamrażarki</h2>
-      <label for="imageInput">
-        Wybierz zdjęcia z galerii albo zrób aparatem. Wszystkie zostaną przeanalizowane RAZEM.
-      </label>
-      <input type="file" id="imageInput" accept="image/*" multiple />
-      <label for="cameraInput">Aparat</label>
-      <input type="file" id="cameraInput" accept="image/*" capture="environment" />
+      <p>Wybierz zdjęcia z galerii albo zrób aparatem. Wszystkie zostaną przeanalizowane RAZEM. Możesz usuwać pojedyncze miniaturki przyciskiem ×.</p>
+      <div class="picker-row">
+        <label class="picker-btn" for="imageInput">Wybierz z galerii</label>
+        <label class="picker-btn camera" for="cameraInput">Zrób zdjęcie aparatem</label>
+      </div>
+      <input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple aria-label="Wybierz zdjęcia z galerii" />
+      <input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Zrób zdjęcie aparatem" />
 
-      <button id="analyzeBtn">Analizuj zdjęcia</button>
-      <button id="clearBtn" class="btn-secondary">Wyczyść</button>
+      <button type="button" id="analyzeBtn">Analizuj zdjęcia</button>
+      <button type="button" id="clearBtn" class="btn-secondary">Wyczyść</button>
 
-      <div id="status" class="status"></div>
+      <div id="status" class="status" aria-live="polite"></div>
       <div id="usageCounter" class="counter"></div>
 
       <div class="preview-multi" id="imagePreview"></div>
@@ -300,8 +348,10 @@
 
     <!-- DEBUG -->
     <section class="card">
-      <h2>Debug: surowa odpowiedź z AI</h2>
-      <div id="debug" class="debug-area"></div>
+      <details class="debug-details">
+        <summary>Debug: surowa odpowiedź z AI</summary>
+        <div id="debug" class="debug-area"></div>
+      </details>
     </section>
   </div>
 
@@ -312,6 +362,10 @@
     const imageInput = document.getElementById("imageInput");
     const cameraInput = document.getElementById("cameraInput");
     let selectedFiles = [];
+    let previewUrls = [];
+    const MAX_PHOTOS = 10;
+    const MAX_FILE_BYTES = 25 * 1024 * 1024;
+    const MAX_IMAGE_DIMENSION = 1600;
     const analyzeBtn = document.getElementById("analyzeBtn");
     const clearBtn = document.getElementById("clearBtn");
 
@@ -340,47 +394,121 @@
     }
 
     // MINIATURKI
+    function revokePreviewUrls() {
+      previewUrls.forEach((url) => { try { URL.revokeObjectURL(url); } catch (e) {} });
+      previewUrls = [];
+    }
     function renderPreview() {
+      revokePreviewUrls();
       imagePreview.innerHTML = "";
       if (!selectedFiles.length) {
         imagePreview.style.display = "none";
         return;
       }
       imagePreview.style.display = "flex";
-      selectedFiles.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const wrap = document.createElement("div");
-          wrap.className = "preview-thumb";
-          const img = document.createElement("img");
-          img.src = e.target.result;
-          wrap.appendChild(img);
-          imagePreview.appendChild(wrap);
-        };
-        reader.readAsDataURL(file);
+      selectedFiles.forEach((file, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "preview-thumb";
+        const img = document.createElement("img");
+        img.alt = "Zdjęcie " + (index + 1) + (file.name ? ": " + file.name : "");
+        if (typeof URL !== "undefined" && URL.createObjectURL) {
+          const url = URL.createObjectURL(file);
+          previewUrls.push(url);
+          img.src = url;
+        } else {
+          const reader = new FileReader();
+          reader.onload = (e) => { img.src = e.target.result; };
+          reader.readAsDataURL(file);
+        }
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "preview-remove";
+        removeBtn.textContent = "×";
+        removeBtn.setAttribute("aria-label", "Usuń zdjęcie " + (index + 1));
+        removeBtn.addEventListener("click", () => {
+          selectedFiles.splice(index, 1);
+          renderPreview();
+          setStatus(selectedFiles.length ? "Wybrano zdjęć: " + selectedFiles.length : "Brak wybranych zdjęć.");
+        });
+        wrap.appendChild(img);
+        wrap.appendChild(removeBtn);
+        imagePreview.appendChild(wrap);
       });
     }
+    function isImageFile(file) {
+      return (file.type && file.type.indexOf("image/") === 0) ||
+        /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name || "");
+    }
     function addFiles(input) {
-      selectedFiles = selectedFiles.concat(Array.from(input.files || []));
+      const incoming = Array.from(input.files || []);
       input.value = "";
+      if (!incoming.length) return;
+      const problems = [];
+      incoming.forEach((file) => {
+        if (!isImageFile(file)) { problems.push((file.name || "plik") + ": to nie jest zdjęcie"); return; }
+        if (file.size > MAX_FILE_BYTES) { problems.push((file.name || "zdjęcie") + ": za duże (maks. 25 MB)"); return; }
+        const duplicate = selectedFiles.some((f) =>
+          f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
+        if (duplicate) return;
+        if (selectedFiles.length >= MAX_PHOTOS) { problems.push("maksymalnie " + MAX_PHOTOS + " zdjęć"); return; }
+        selectedFiles.push(file);
+      });
       renderPreview();
-      setStatus("Wybrano zdjęć: " + selectedFiles.length);
+      if (problems.length) {
+        setStatus("Wybrano zdjęć: " + selectedFiles.length + ". Pominięto: " + problems.join("; "), true);
+      } else {
+        setStatus("Wybrano zdjęć: " + selectedFiles.length);
+      }
     }
     imageInput.addEventListener("change", () => addFiles(imageInput));
     cameraInput.addEventListener("change", () => addFiles(cameraInput));
 
-    function readFilesAsDataUrls(files) {
-      return Promise.all(
-        files.map(
-          (file) =>
-            new Promise((resolve, reject) => {
-              const r = new FileReader();
-              r.onload = (e) => resolve(e.target.result);
-              r.onerror = reject;
-              r.readAsDataURL(file);
-            })
-        )
-      );
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = (e) => resolve(e.target.result);
+        r.onerror = () => reject(new Error("Nie udało się odczytać zdjęcia."));
+        r.readAsDataURL(blob);
+      });
+    }
+
+    // Duże zdjęcia z aparatu zmniejszamy przed wysyłką: szybciej, taniej
+    // i bez przekraczania limitów API. Format, którego przeglądarka nie
+    // umie zdekodować (np. część HEIC), zgłaszamy po nazwie pliku.
+    async function imageToDataUrl(file) {
+      if (typeof createImageBitmap === "function" && typeof document !== "undefined") {
+        let bitmap;
+        try {
+          bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+        } catch (e) {
+          try { bitmap = await createImageBitmap(file); }
+          catch (e2) {
+            throw new Error("Nie udało się otworzyć zdjęcia „" + (file.name || "") +
+              "”. Zapisz je jako JPG/PNG i spróbuj ponownie.");
+          }
+        }
+        try {
+          const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+          if (scale >= 1 && file.size <= 2 * 1024 * 1024) return await blobToDataUrl(file);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+          if (!blob) throw new Error("Nie udało się przygotować zdjęcia „" + (file.name || "") + "”.");
+          return await blobToDataUrl(blob);
+        } finally {
+          if (bitmap.close) bitmap.close();
+        }
+      }
+      return blobToDataUrl(file);
+    }
+
+    async function readFilesAsDataUrls(files) {
+      const urls = [];
+      for (const file of files) urls.push(await imageToDataUrl(file));
+      return urls;
     }
 
     analyzeBtn.addEventListener("click", async () => {
@@ -410,6 +538,9 @@
 
         const responseText = await callOpenAI(apiKey, dataUrls);
         debugEl.textContent = responseText;
+        if (!responseText || !responseText.trim()) {
+          throw new Error("AI zwróciło pustą odpowiedź. Spróbuj ponownie.");
+        }
 
         const { products, recipes } = parseModelOutput(responseText);
 
@@ -435,6 +566,7 @@
       imageInput.value = "";
       cameraInput.value = "";
       selectedFiles = [];
+      revokePreviewUrls();
       imagePreview.innerHTML = "";
       imagePreview.style.display = "none";
       productsContent.textContent = "Brak danych – przeanalizuj zdjęcia.";
@@ -514,42 +646,65 @@ Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
         ],
       };
 
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + apiKey,
-        },
-        body: JSON.stringify(body),
-      });
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 90000) : null;
+      let res;
+      try {
+        res = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + apiKey,
+          },
+          body: JSON.stringify(body),
+          signal: controller ? controller.signal : undefined,
+        });
+      } catch (e) {
+        if (e && e.name === "AbortError") {
+          throw new Error("Analiza trwała za długo (90 s). Sprawdź internet i spróbuj ponownie.");
+        }
+        throw new Error("Brak połączenia z AI. Sprawdź internet i spróbuj ponownie.");
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
 
       if (!res.ok) {
-        const t = await res.text();
-        throw new Error("HTTP " + res.status + ": " + t);
+        let detail = "";
+        try {
+          const errData = await res.json();
+          detail = (errData && errData.error && errData.error.message) || "";
+        } catch (e) { /* odpowiedź nie-JSON */ }
+        if (res.status === 401) throw new Error("Klucz OpenAI jest nieprawidłowy albo został cofnięty (revoke). Utwórz nowy klucz i wklej go ponownie.");
+        if (res.status === 429) throw new Error("Limit OpenAI albo brak środków na koncie API. Sprawdź saldo/limity na platform.openai.com.");
+        if (res.status === 400) throw new Error("AI odrzuciło zdjęcia lub zapytanie" + (detail ? ": " + detail : "."));
+        throw new Error("Błąd AI (HTTP " + res.status + ")" + (detail ? ": " + detail : ". Spróbuj ponownie."));
       }
 
       const data = await res.json();
-      return data.choices?.[0]?.message?.content || "";
+      const content = data && data.choices && data.choices[0] &&
+        data.choices[0].message && data.choices[0].message.content;
+      return typeof content === "string" ? content : "";
+    }
+
+    function cleanModelText(text) {
+      return String(text || "")
+        .replace(/^\s*```(?:markdown)?\s*/i, "")
+        .replace(/\s*```\s*$/i, "")
+        .trim();
     }
 
     function parseModelOutput(text) {
-      const prodRegex = /Produkty:\s*([\s\S]*?)Przepisy:/i;
-      const recipRegex = /Przepisy:\s*([\s\S]*)/i;
-
+      const cleaned = cleanModelText(text);
+      const heading = "(?:^|\\n)\\s*(?:#{1,3}\\s*)?(?:\\*\\*)?";
+      const prodRegex = new RegExp(heading + "Produkty\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*?)" + heading + "Przepisy\\s*:?\\s*(?:\\*\\*)?\\s*:?", "i");
+      const recipRegex = new RegExp(heading + "Przepisy\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*)", "i");
       let products = "";
       let recipes = "";
-
-      if (prodRegex.test(text)) {
-        products = text.match(prodRegex)[1].trim();
-      }
-      if (recipRegex.test(text)) {
-        recipes = text.match(recipRegex)[1].trim();
-      }
-
-      if (!products && !recipes) {
-        return { products: "", recipes: text.trim() };
-      }
-
+      const prodMatch = cleaned.match(prodRegex);
+      if (prodMatch) products = prodMatch[1].trim();
+      const recipMatch = cleaned.match(recipRegex);
+      if (recipMatch) recipes = recipMatch[1].trim();
+      if (!products && !recipes) return { products: "", recipes: cleaned };
       return { products, recipes };
     }
 
@@ -565,8 +720,7 @@ Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
         .filter(Boolean);
 
       const items = lines
-        .filter((l) => l.startsWith("-") || l.startsWith("–") || l.startsWith("*"))
-        .map((l) => l.replace(/^[-–*]\s*/, "").trim())
+        .map((l) => l.replace(/^(?:[-–*•]|\d+[.)])\s*/, "").replace(/\*\*/g, "").trim())
         .filter(Boolean);
 
       if (!items.length) {
@@ -585,29 +739,38 @@ Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
       productsContent.appendChild(ul);
     }
 
+    function splitRecipes(recipesText) {
+      const lines = String(recipesText || "").split(/\r?\n/);
+      const starts = [];
+      let expected = 1;
+      lines.forEach((line, i) => {
+        const m = line.match(/^\s*(?:#{1,3}\s*)?(\d+)[.)]\s+(.+)$/);
+        if (!m || parseInt(m[1], 10) !== expected) return;
+        const title = m[2].replace(/\*\*/g, "").trim();
+        const letters = title.replace(/[^A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]/g, "");
+        const upper = letters.replace(/[^A-ZĄĆĘŁŃÓŚŹŻ]/g, "").length;
+        const mostlyUpper = letters.length >= 3 && upper / letters.length >= 0.7;
+        const lookahead = lines.slice(i + 1, i + 4).join("\n");
+        const hasRecipeFields = /(Opis|Porcje|Składniki)\s*:/i.test(lookahead);
+        if (mostlyUpper || hasRecipeFields) {
+          starts.push(i);
+          expected++;
+        }
+      });
+      if (!starts.length) return [String(recipesText || "").trim()].filter(Boolean);
+      return starts.map((startIdx, idx) =>
+        lines.slice(startIdx, idx + 1 < starts.length ? starts[idx + 1] : lines.length)
+          .join("\n").trim()).filter(Boolean);
+    }
+
     function renderRecipes(recipesText) {
       if (!recipesText) {
         recipesContent.textContent = "Brak propozycji dań.";
         return;
       }
-
       recipesContent.innerHTML = "";
-
-      const parts = recipesText
-        .split(/\n(?=\d+\.\s)/) // "1. ..." "2. ..." "3. ..."
-        .map((p) => p.trim())
-        .filter(Boolean);
-
-      if (!parts.length) {
-        const card = createRecipeCard(recipesText, "0");
-        recipesContent.appendChild(card);
-        return;
-      }
-
-      parts.forEach((part, idx) => {
-        const key = String(idx);
-        const card = createRecipeCard(part, key);
-        recipesContent.appendChild(card);
+      splitRecipes(recipesText).forEach((part, idx) => {
+        recipesContent.appendChild(createRecipeCard(part, String(idx)));
       });
     }
 
@@ -617,7 +780,7 @@ Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
 
       const body = document.createElement("div");
       body.className = "recipe-text";
-      body.textContent = text;
+      body.textContent = String(text).replace(/\*\*/g, "").replace(/^#{1,3}\s*/gm, "");
 
       const btn = document.createElement("button");
       btn.className = "recipe-toggle";

@@ -60,6 +60,7 @@
   function maybeShowInterstitial() {
     if (!ADS_CONFIG.enabled || !ADS_CONFIG.interstitialAfterAnalysis) return;
     if (typeof document === "undefined") return;
+    if (document.querySelector(".ad-interstitial-overlay")) return;
     var now = Date.now();
     if (now - lastInterstitialAt < ADS_CONFIG.interstitialMinIntervalMs) return;
     lastInterstitialAt = now;
@@ -73,6 +74,9 @@
 
     var overlay = document.createElement("div");
     overlay.className = "ad-interstitial-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Reklama");
     overlay.innerHTML =
       '<div class="ad-interstitial-box">' +
       "<p>" + placeholderLabel("interstitial") + "</p>" +
@@ -83,8 +87,19 @@
     document.body.appendChild(overlay);
 
     var closeBtn = overlay.querySelector(".ad-interstitial-close");
-    setTimeout(function () { closeBtn.disabled = false; }, ADS_CONFIG.interstitialCloseDelayMs);
-    closeBtn.addEventListener("click", function () { overlay.remove(); });
+    function closeOverlay() {
+      overlay.remove();
+      document.removeEventListener("keydown", onKeydown);
+    }
+    function onKeydown(event) {
+      if (event.key === "Escape" && !closeBtn.disabled) closeOverlay();
+    }
+    document.addEventListener("keydown", onKeydown);
+    setTimeout(function () {
+      closeBtn.disabled = false;
+      if (closeBtn.focus) closeBtn.focus();
+    }, ADS_CONFIG.interstitialCloseDelayMs);
+    closeBtn.addEventListener("click", closeOverlay);
   }
 
   if (typeof document !== "undefined") {
@@ -95,9 +110,11 @@
     }
   }
 
-  global.Snap2CookAds = {
+  var api = {
     config: ADS_CONFIG,
     initBanners: initBanners,
     maybeShowInterstitial: maybeShowInterstitial
   };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.Snap2CookAds = api;
 })(typeof window !== "undefined" ? window : globalThis);
