@@ -195,6 +195,52 @@
       color: #77779b;
       margin-top: 4px;
     }
+
+    .nutrition-badge {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #122117;
+      border: 1px solid #2c5c3d;
+      color: #b9e7c9;
+      font-size: 0.85rem;
+    }
+
+    .ad-slot {
+      margin: 0 0 16px;
+      padding: 18px 10px;
+      border: 1px dashed #3a3a55;
+      border-radius: 12px;
+      background: #10101a;
+      color: #77779b;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .ad-interstitial-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .ad-interstitial-box {
+      background: #14141f;
+      border: 1px solid #323247;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .ad-interstitial-note {
+      color: #a0a0b5;
+      font-size: 0.85rem;
+    }
   </style>
 </head>
 <body>
@@ -202,9 +248,11 @@
     <header>
       <h1>Snap2Cook – Gotuj z lodówki</h1>
       <p>
-        Wiele zdjęć analizowane RAZEM ➜ jedna lista produktów ➜ 3 wspólne przepisy, które możesz oznaczać jako zrobione.
+        Wiele zdjęć analizowane RAZEM ➜ jedna lista produktów ➜ 3 wspólne przepisy z wartościami odżywczymi. Aplikacja jest darmowa — utrzymują ją reklamy, nie abonament.
       </p>
     </header>
+
+    <div class="ad-slot" data-ad-slot="banner-top"></div>
 
     <!-- API KEY -->
     <section class="card">
@@ -246,6 +294,8 @@
       </div>
     </section>
 
+    <div class="ad-slot" data-ad-slot="banner-bottom"></div>
+
     <!-- DEBUG -->
     <section class="card">
       <h2>Debug: surowa odpowiedź z AI</h2>
@@ -253,6 +303,8 @@
     </section>
   </div>
 
+  <script src="nutrition.js"></script>
+  <script src="ads.js"></script>
   <script>
     const apiKeyInput = document.getElementById("apiKey");
     const imageInput = document.getElementById("imageInput");
@@ -359,6 +411,7 @@
         analysisCount++;
         updateUsageCounter();
         setStatus("Gotowe ✔");
+        if (window.Snap2CookAds) window.Snap2CookAds.maybeShowInterstitial();
       } catch (err) {
         console.error(err);
         setStatus("Błąd: " + err.message, true);
@@ -400,24 +453,27 @@ Produkty:
 Przepisy:
 1. NAZWA DANIA
 Opis: krótki opis dania.
+Porcje: 2
 Składniki:
-- składnik 1
-- składnik 2
+- składnik 1 (ilość w gramach, np. 200 g)
+- składnik 2 (ilość w gramach, np. 2 szt)
 Kroki:
 - krok 1
 - krok 2
 
 2. NAZWA DANIA
 Opis: ...
+Porcje: ...
 Składniki:
-- ...
+- ... (ilość w gramach)
 Kroki:
 - ...
 
 3. NAZWA DANIA
 Opis: ...
+Porcje: ...
 Składniki:
-- ...
+- ... (ilość w gramach)
 Kroki:
 - ...
 
@@ -576,6 +632,10 @@ Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
       updateUI();
 
       card.appendChild(body);
+      if (window.Snap2CookNutrition) {
+        const badge = window.Snap2CookNutrition.renderNutrition(text);
+        if (badge) card.appendChild(badge);
+      }
       card.appendChild(btn);
       return card;
     }
