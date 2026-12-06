@@ -266,9 +266,11 @@
     <section class="card">
       <h2>2. Zdjęcia lodówki / szafek / zamrażarki</h2>
       <label for="imageInput">
-        Wybierz kilka zdjęć (CTRL / SHIFT). Wszystkie zostaną przeanalizowane RAZEM.
+        Wybierz zdjęcia z galerii albo zrób aparatem. Wszystkie zostaną przeanalizowane RAZEM.
       </label>
       <input type="file" id="imageInput" accept="image/*" multiple />
+      <label for="cameraInput">Aparat</label>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" />
 
       <button id="analyzeBtn">Analizuj zdjęcia</button>
       <button id="clearBtn" class="btn-secondary">Wyczyść</button>
@@ -308,6 +310,8 @@
   <script>
     const apiKeyInput = document.getElementById("apiKey");
     const imageInput = document.getElementById("imageInput");
+    const cameraInput = document.getElementById("cameraInput");
+    let selectedFiles = [];
     const analyzeBtn = document.getElementById("analyzeBtn");
     const clearBtn = document.getElementById("clearBtn");
 
@@ -336,18 +340,14 @@
     }
 
     // MINIATURKI
-    imageInput.addEventListener("change", () => {
-      const files = Array.from(imageInput.files || []);
+    function renderPreview() {
       imagePreview.innerHTML = "";
-
-      if (!files.length) {
+      if (!selectedFiles.length) {
         imagePreview.style.display = "none";
         return;
       }
-
       imagePreview.style.display = "flex";
-
-      files.forEach((file) => {
+      selectedFiles.forEach((file) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const wrap = document.createElement("div");
@@ -359,7 +359,15 @@
         };
         reader.readAsDataURL(file);
       });
-    });
+    }
+    function addFiles(input) {
+      selectedFiles = selectedFiles.concat(Array.from(input.files || []));
+      input.value = "";
+      renderPreview();
+      setStatus("Wybrano zdjęć: " + selectedFiles.length);
+    }
+    imageInput.addEventListener("change", () => addFiles(imageInput));
+    cameraInput.addEventListener("change", () => addFiles(cameraInput));
 
     function readFilesAsDataUrls(files) {
       return Promise.all(
@@ -382,7 +390,7 @@
         return;
       }
 
-      const files = Array.from(imageInput.files || []);
+      const files = selectedFiles;
       if (!files.length) {
         setStatus("Wybierz co najmniej jedno zdjęcie.", true);
         return;
@@ -425,6 +433,8 @@
 
     clearBtn.addEventListener("click", () => {
       imageInput.value = "";
+      cameraInput.value = "";
+      selectedFiles = [];
       imagePreview.innerHTML = "";
       imagePreview.style.display = "none";
       productsContent.textContent = "Brak danych – przeanalizuj zdjęcia.";
