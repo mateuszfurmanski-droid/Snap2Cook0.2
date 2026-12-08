@@ -1,719 +1,956 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Snap2Cook – Gotuj z lodówki</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-
+  <meta charset="UTF-8">
+  <title>Snap2Cook</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <style>
-:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#20241f;--muted:#6b7168;--line:#e7ddcd;--green:#176b4d;--green2:#dff2e5;--orange:#e85d0c;--orange2:#ffe7d6;--red:#c62828;--shadow:0 14px 36px rgba(74,55,25,.10)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#fff4d8 0,transparent 34rem),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5}
-.app{width:min(100%,760px);margin:0 auto;padding:22px 16px 46px}
-.hero{display:flex;align-items:center;gap:18px;margin:4px 2px 20px}.hero-art{flex:0 0 112px;width:112px;height:112px;border-radius:32px;background:linear-gradient(145deg,#fff,#ffe9c9);box-shadow:var(--shadow);display:grid;place-items:center}.hero-art svg{width:88px;height:88px}
-header h1{font-size:2.55rem;line-height:1;margin:0;letter-spacing:-.04em}header p{margin:8px 0 0;color:var(--muted);font-size:1.05rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px;margin:0 0 18px;box-shadow:var(--shadow)}
-.section-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}.section-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--green2);flex:0 0 auto}.section-icon svg{width:30px;height:30px}h2{font-size:1.35rem;margin:0}
-.picker-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.picker-btn{min-height:150px;padding:18px;border-radius:24px;color:#fff;font-weight:850;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:transform .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}.picker-btn:active{transform:scale(.98)}.picker-btn svg{width:64px;height:64px}.picker-btn.gallery{background:linear-gradient(145deg,#1d7a56,#14573f)}.picker-btn.camera{background:linear-gradient(145deg,#f06a16,#d94f04)}
-.photo-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 2px 8px}.photo-count{font-weight:850}.photo-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.photo-dot{width:10px;height:10px;border-radius:50%;background:#e5dac8}.photo-dot.on{background:var(--green)}.progress{display:none}
-.manual-box{margin-top:20px;background:#fff8ec;border:1.5px dashed #e2c99f;border-radius:22px;padding:16px}.manual-head{display:flex;align-items:center;gap:10px;font-weight:850;margin-bottom:10px}.manual-head svg{width:30px;height:30px}textarea,input{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink)}textarea{min-height:104px;resize:vertical}
-.quick-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.quick-chip{width:auto;margin:0;padding:8px 12px;border-radius:999px;background:#fff;border:1px solid #ead9bd;color:#5b4630;font-size:.92rem}
-button{font:inherit;font-weight:850;border:0;border-radius:18px;padding:15px 18px;cursor:pointer}#analyzeBtn{width:100%;min-height:72px;background:linear-gradient(145deg,#1d7a56,#14573f);color:#fff;font-size:1.18rem;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 12px 24px rgba(23,107,77,.22)}#analyzeBtn svg{width:34px;height:34px}#analyzeBtn:disabled{opacity:.5}.btn-secondary{background:transparent;color:var(--muted);width:100%;margin-top:4px}
-.status{min-height:28px;margin-top:10px;color:var(--muted);text-align:center}.status.error{color:var(--red);font-weight:750}.counter{color:var(--muted);font-size:.9rem;text-align:center}
-.visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.preview-multi{display:none;flex-wrap:wrap;gap:9px;margin-top:14px}.preview-thumb{position:relative;width:calc(33.333% - 6px);aspect-ratio:1;overflow:hidden;border-radius:16px;background:#eee}.preview-thumb img{width:100%;height:100%;object-fit:cover;display:block}.preview-remove{position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(0,0,0,.78);color:#fff}
-.result-box{padding:18px 0;border-top:1px solid var(--line)}.result-box:first-of-type{border-top:0}.result-title{display:flex;align-items:center;gap:10px;margin:0 0 14px}.result-title svg{width:32px;height:32px}.result-box h3{margin:0;font-size:1.12rem}
-.product-chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:9px}.product-chips li{display:flex;align-items:center;gap:8px;background:var(--green2);border-radius:999px;padding:9px 13px;font-weight:700}.product-chips li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green)}
-.empty-state{min-height:132px;border:1.5px dashed var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:18px}.empty-state svg{width:62px;height:62px}.empty-state strong{color:var(--ink);font-size:1.05rem}
-.recipe-card{position:relative;border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px;background:#fff;overflow:hidden}.recipe-card::before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--orange)}.recipe-card.done{background:#eef8f1}.recipe-card.done::before{background:var(--green)}.recipe-number{width:42px;height:42px;border-radius:50%;background:var(--orange2);color:#9a3d00;display:grid;place-items:center;font-weight:900;margin-bottom:12px}.recipe-title{font-size:1.25rem;line-height:1.25;margin:0 0 12px}.recipe-text{white-space:pre-wrap}.recipe-toggle{background:var(--green2);color:var(--green);margin-top:16px}
-.nutrition-badge{margin-top:16px}.nutrition-chips{display:flex;flex-wrap:wrap;gap:8px}.nutrition-chip{background:#eef8f1;border:1px solid #cfe8d8;border-radius:999px;padding:8px 11px;font-weight:750;font-size:.94rem}
-.ad-slot{margin:0 0 18px;color:#999;text-align:center;font-size:.85rem}details{color:var(--muted)}summary{cursor:pointer;font-weight:750;padding:8px 0}.debug-area{font-family:ui-monospace,monospace;font-size:.8rem;max-height:200px;overflow:auto;background:#20241f;color:#d9f99d;border-radius:12px;padding:12px;white-space:pre-wrap}
-.ad-interstitial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}.ad-interstitial-box{background:#fff;border-radius:20px;padding:24px;max-width:420px;text-align:center}
-@media(max-width:560px){.app{padding:16px 12px 40px}.hero-art{flex-basis:88px;width:88px;height:88px;border-radius:26px}.hero-art svg{width:68px;height:68px}header h1{font-size:2.15rem}.card{padding:18px;border-radius:24px}.picker-btn{min-height:132px;padding:14px}.picker-btn svg{width:54px;height:54px}}
-</style>
+    :root{
+      --bg:#f6f1e7;--ink:#20241f;--muted:#747a70;--line:#e4d9c7;
+      --green:#176b4d;--green-dark:#0f5139;--green-soft:#dff2e5;
+      --orange:#e85d0c;--orange-dark:#c94c05;--card:#fffdf8;--red:#c62828;
+      --shadow:0 14px 34px rgba(74,55,25,.14)
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+    body{
+      height:100dvh;background:
+        radial-gradient(circle at 8% 0,#ffe9bd 0,transparent 22rem),
+        radial-gradient(circle at 100% 18%,#dff2e5 0,transparent 20rem),var(--bg);
+      color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif
+    }
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,label:focus-visible,textarea:focus-visible,input:focus-visible{
+      outline:3px solid #f4b942;outline-offset:2px
+    }
+    .app{
+      position:relative;height:100dvh;width:min(100%,620px);margin:0 auto;
+      padding:max(10px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
+      display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+      gap:10px
+    }
+    .topbar{height:48px;display:flex;align-items:center;gap:10px}
+    .logo{width:44px;height:44px;border-radius:15px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;flex:0 0 auto}
+    .logo svg{width:34px;height:34px}
+    h1{font-size:1.55rem;line-height:1;margin:0;letter-spacing:-.04em;flex:1}
+    .icon-btn{
+      width:44px;height:44px;border:1px solid var(--line);border-radius:15px;
+      background:rgba(255,253,248,.92);color:var(--ink);display:grid;place-items:center;padding:0
+    }
+    .icon-btn svg{width:24px;height:24px}
+    .icon-btn:active{transform:scale(.96)}
+    .ad-slot{
+      height:28px;min-height:28px;border:1px dashed #d8c9ae;border-radius:12px;
+      display:grid;place-items:center;color:#9a9589;font-size:.72rem;overflow:hidden
+    }
+    .picker-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+    .picker-btn{
+      min-height:0;border-radius:30px;color:#fff;display:grid;place-items:center;
+      cursor:pointer;box-shadow:var(--shadow);transition:transform .14s ease,filter .14s ease;
+      touch-action:manipulation
+    }
+    .picker-btn:active{transform:scale(.98);filter:brightness(1.08)}
+    .picker-btn.camera{background:linear-gradient(145deg,#f06a16,var(--orange-dark))}
+    .picker-btn.gallery{background:linear-gradient(145deg,#1d7a56,var(--green-dark))}
+    .picker-btn svg{width:min(128px,24dvh,34vw);height:auto;max-height:72%}
+    .visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .middle-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch}
+    .manual-open{
+      position:relative;height:62px;border:1.5px dashed #dfc493;border-radius:21px;
+      background:#fff8ec;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:12px;padding:0
+    }
+    .manual-open svg{width:38px;height:38px}
+    .manual-open .plus{font-size:2rem;font-weight:300;line-height:1;color:var(--orange)}
+    .badge{
+      position:absolute;top:-7px;right:-5px;min-width:27px;height:27px;padding:0 7px;
+      border-radius:999px;background:var(--orange);color:#fff;display:none;place-items:center;
+      font-size:.9rem;font-weight:850;box-shadow:0 5px 14px rgba(232,93,12,.35)
+    }
+    .badge.on{display:grid}
+    .photo-counter{
+      min-width:82px;border:1px solid var(--line);border-radius:21px;background:var(--card);
+      display:flex;align-items:center;justify-content:center;gap:7px;font-weight:900;font-size:1.05rem
+    }
+    .photo-counter svg{width:24px;height:24px}
+    .thumb-strip{
+      height:70px;border:1px solid var(--line);border-radius:21px;background:rgba(255,253,248,.78);
+      padding:7px;display:flex;align-items:center;gap:7px;overflow-x:auto;overflow-y:hidden;
+      scrollbar-width:none
+    }
+    .thumb-strip::-webkit-scrollbar{display:none}
+    .thumb-empty{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+    .dot{width:9px;height:9px;border-radius:50%;background:#e2d5bd;flex:0 0 auto}
+    .dot.on{background:var(--green)}
+    .preview-thumb{position:relative;width:54px;height:54px;flex:0 0 54px;border-radius:14px;overflow:hidden;background:#eee}
+    .preview-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .preview-remove{
+      position:absolute;top:3px;right:3px;width:24px;height:24px;border:0;border-radius:50%;
+      background:rgba(0,0,0,.78);color:#fff;padding:0;line-height:1;font-size:1rem
+    }
+    #analyzeBtn{
+      height:72px;border:0;border-radius:24px;background:linear-gradient(145deg,#1d7a56,var(--green-dark));
+      color:#fff;display:flex;align-items:center;justify-content:center;gap:13px;
+      font-size:1.35rem;font-weight:900;box-shadow:0 14px 28px rgba(23,107,77,.25)
+    }
+    #analyzeBtn svg{width:40px;height:40px}
+    #analyzeBtn:active{transform:scale(.99)}
+    #analyzeBtn:disabled{opacity:.55;cursor:wait}
+    .status{
+      position:absolute;left:50%;bottom:96px;transform:translate(-50%,12px);z-index:20;
+      max-width:calc(100% - 28px);padding:10px 15px;border-radius:999px;background:#20241f;color:#fff;
+      font-weight:750;text-align:center;opacity:0;pointer-events:none;transition:.18s ease;
+      box-shadow:0 12px 28px rgba(0,0,0,.25)
+    }
+    .status.show{opacity:1;transform:translate(-50%,0)}
+    .status.error{background:var(--red)}
+    .shake{animation:shake .32s ease}
+    @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+    .sheet{
+      position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;
+      background:rgba(25,28,24,.48);backdrop-filter:blur(3px)
+    }
+    .sheet.open{display:flex}
+    .sheet-panel{
+      width:min(100%,620px);max-height:92dvh;overflow:auto;background:var(--bg);
+      border-radius:30px 30px 0 0;padding:14px 16px max(18px,env(safe-area-inset-bottom));
+      box-shadow:0 -18px 48px rgba(0,0,0,.24)
+    }
+    .sheet-head{height:48px;display:flex;align-items:center;gap:10px}
+    .sheet-head .spacer{flex:1}
+    .sheet-head svg{width:34px;height:34px}
+    .sheet-title{font-size:1.2rem;font-weight:900}
+    textarea,input{
+      width:100%;border:1.5px solid var(--line);border-radius:18px;background:#fff;
+      color:var(--ink);padding:15px;font-size:1.05rem
+    }
+    textarea{min-height:170px;resize:none}
+    .quick-chips{display:flex;gap:9px;margin:14px 0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+    .quick-chips::-webkit-scrollbar{display:none}
+    .quick-chip{
+      width:54px;height:54px;flex:0 0 54px;border:1px solid var(--line);border-radius:18px;
+      background:#fff;font-size:1.65rem;padding:0
+    }
+    .done-btn{
+      width:100%;height:64px;border:0;border-radius:21px;background:var(--green);color:#fff;
+      display:grid;place-items:center
+    }
+    .done-btn svg{width:34px;height:34px}
+    .results-sheet{align-items:stretch}
+    .results-panel{
+      height:100dvh;max-height:100dvh;border-radius:0;padding-top:max(12px,env(safe-area-inset-top))
+    }
+    .result-head{display:flex;align-items:center;gap:9px;margin:18px 0 12px}
+    .result-head svg{width:32px;height:32px}
+    .result-head strong{font-size:1.1rem}
+    .product-chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+    .product-chips li{background:var(--green-soft);border-radius:999px;padding:8px 12px;font-weight:750}
+    .loading{min-height:150px;display:grid;place-items:center}
+    .spinner{
+      width:62px;height:62px;border-radius:50%;border:8px solid #ead9bd;border-top-color:var(--orange);
+      animation:spin .8s linear infinite
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .empty-icon{min-height:110px;display:grid;place-items:center;color:var(--muted)}
+    .empty-icon svg{width:64px;height:64px}
+    .recipe-card{
+      position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;
+      padding:20px;margin:0 0 14px;overflow:hidden
+    }
+    .recipe-card::before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--orange)}
+    .recipe-card.done{background:#eef8f1}.recipe-card.done::before{background:var(--green)}
+    .recipe-top{display:flex;align-items:flex-start;gap:12px}
+    .recipe-number{
+      width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:#ffe7d6;color:#9a3d00;
+      display:grid;place-items:center;font-weight:900
+    }
+    .recipe-title{font-size:1.25rem;line-height:1.25;margin:6px 0 12px}
+    .recipe-text{white-space:pre-wrap;line-height:1.55}
+    .recipe-toggle{
+      margin-top:16px;width:52px;height:52px;border:0;border-radius:17px;
+      background:var(--green-soft);color:var(--green);display:grid;place-items:center;padding:0
+    }
+    .recipe-toggle svg{width:28px;height:28px}
+    .nutrition-badge{margin-top:16px}
+    .nutrition-chips{display:flex;flex-wrap:wrap;gap:8px}
+    .nutrition-chip{background:#eef8f1;border:1px solid #cfe8d8;border-radius:999px;padding:8px 11px;font-weight:750}
+    .settings-label{display:block;font-weight:850;margin:12px 0 8px}
+    details{margin-top:16px;color:var(--muted)}
+    summary{cursor:pointer;font-weight:800;padding:8px 0}
+    .debug-area{
+      font-family:ui-monospace,monospace;font-size:.8rem;max-height:220px;overflow:auto;
+      background:#20241f;color:#d9f99d;border-radius:14px;padding:12px;white-space:pre-wrap
+    }
+    .counter{color:var(--muted);margin-top:12px}
+    .ad-interstitial-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,.84);display:flex;align-items:center;
+      justify-content:center;z-index:1000;padding:16px
+    }
+    .ad-interstitial-box{background:#fff;border-radius:24px;padding:26px;max-width:420px;text-align:center}
+    .ad-interstitial-close{
+      border:0;border-radius:999px;background:var(--green);color:#fff;padding:12px 22px;font-weight:850
+    }
+    @media(max-height:560px){
+      .app{gap:7px;padding-top:7px;padding-bottom:8px}
+      .topbar{height:42px}.logo,.icon-btn{width:40px;height:40px}
+      .ad-slot{display:none}
+      .manual-open{height:52px}.thumb-strip{height:58px}.preview-thumb{width:44px;height:44px;flex-basis:44px}
+      #analyzeBtn{height:60px}.status{bottom:76px}
+    }
+  </style>
 </head>
 <body>
 <main class="app">
-<header class="hero">
-  <div class="hero-art" aria-hidden="true">
-    <svg viewBox="0 0 96 96" fill="none"><path d="M18 42h60l-6 34H24L18 42Z" fill="#176b4d"/><path d="M14 42c8-16 22-24 34-24s26 8 34 24" stroke="#e85d0c" stroke-width="7" stroke-linecap="round"/><circle cx="35" cy="31" r="9" fill="#f4b942"/><circle cx="55" cy="25" r="11" fill="#d94f04"/><path d="M63 18c7-7 15-7 19-6-1 6-5 13-14 14" fill="#2e9e62"/><path d="M31 58h34M34 68h28" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
-  </div>
-  <div><h1>Snap2Cook</h1><p>Zdjęcie lub lista → 3 przepisy</p></div>
-</header>
-<div class="ad-slot" data-ad-slot="banner-top"></div>
-<section class="card" aria-label="Dodaj składniki">
-  <div class="section-head">
-    <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="8" y="5" width="32" height="38" rx="7" fill="#176b4d"/><path d="M8 19h32" stroke="#fff" stroke-width="4"/><circle cx="34" cy="13" r="2.5" fill="#fff"/><circle cx="34" cy="27" r="2.5" fill="#fff"/></svg></span>
-    <h2>Co masz?</h2>
-  </div>
-  <div class="picker-row">
-    <label class="picker-btn gallery" for="imageInput">
-      <svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><rect x="7" y="10" width="58" height="52" rx="10" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4"/><circle cx="24" cy="25" r="6" fill="#ffd166"/><path d="M12 56 29 39l11 10 8-7 12 14" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Galeria</span>
-    </label>
-    <label class="picker-btn camera" for="cameraInput">
-      <svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><path d="M12 25h10l5-8h18l5 8h10a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V31a6 6 0 0 1 6-6Z" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4"/><circle cx="36" cy="42" r="13" stroke="#fff" stroke-width="5"/><circle cx="36" cy="42" r="5" fill="#fff"/></svg>
-      <span>Aparat</span>
-    </label>
-  </div>
-  <input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple aria-label="Wybierz zdjęcia z galerii">
-  <input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Zrób zdjęcie aparatem">
-  <div class="photo-meta"><div class="photo-count" id="photoCounter">0 / 15 zdjęć</div><div class="photo-dots" id="photoDots" aria-hidden="true"></div></div>
-  <div class="progress" aria-hidden="true"><div class="progress-bar" id="photoProgress"></div></div>
-  <div class="preview-multi" id="imagePreview"></div>
+  <header class="topbar">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 96 96" fill="none"><path d="M18 42h60l-6 34H24L18 42Z" fill="#176b4d"/><path d="M14 42c8-16 22-24 34-24s26 8 34 24" stroke="#e85d0c" stroke-width="7" stroke-linecap="round"/><circle cx="35" cy="31" r="9" fill="#f4b942"/><circle cx="55" cy="25" r="11" fill="#d94f04"/><path d="M31 58h34M34 68h28" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+    </div>
+    <h1>Snap2Cook</h1>
+    <button class="icon-btn" id="clearBtn" type="button" aria-label="Clear" title="Clear">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M13 15h22M19 15V9h10v6M16 15l2 25h12l2-25" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21v13M27 21v13" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    </button>
+    <button class="icon-btn" id="settingsOpen" type="button" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 15a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" stroke="currentColor" stroke-width="3.5"/><path d="M24 5v7M24 36v7M5 24h7M36 24h7M11 11l5 5M32 32l5 5M37 11l-5 5M16 32l-5 5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    </button>
+  </header>
 
-  <div class="manual-box">
-    <label class="manual-head" for="manualIngredients">
-      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#fff" stroke="#e85d0c" stroke-width="3"/><path d="M17 17h14M17 25h14M17 33h9" stroke="#176b4d" stroke-width="4" stroke-linecap="round"/><path d="m31 34 8-8 4 4-8 8-5 1 1-5Z" fill="#f4b942"/></svg>
-      <span>Dopisz ręcznie</span>
+  <div class="ad-slot" data-ad-slot="banner-top" aria-label="Ad"></div>
+
+  <section class="picker-row" id="pickerRow" aria-label="Add photos">
+    <label class="picker-btn camera" for="cameraInput" tabindex="0" role="button" aria-label="Camera" title="Camera">
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M15 33h13l7-11h26l7 11h13a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8V41a8 8 0 0 1 8-8Z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="5"/><circle cx="48" cy="58" r="17" stroke="#fff" stroke-width="6"/><circle cx="48" cy="58" r="6" fill="#fff"/></svg>
     </label>
-    <textarea id="manualIngredients" maxlength="2000" placeholder="2 jajka, ser 100 g, mleko…"></textarea>
-    <div class="quick-chips" aria-label="Szybkie składniki">
-      <button type="button" class="quick-chip" data-ingredient="jajka">🥚 jajka</button>
-      <button type="button" class="quick-chip" data-ingredient="mleko">🥛 mleko</button>
-      <button type="button" class="quick-chip" data-ingredient="ser">🧀 ser</button>
-      <button type="button" class="quick-chip" data-ingredient="chleb">🍞 chleb</button>
-      <button type="button" class="quick-chip" data-ingredient="pomidory">🍅 pomidory</button>
-      <button type="button" class="quick-chip" data-ingredient="kurczak">🍗 kurczak</button>
+    <label class="picker-btn gallery" for="imageInput" tabindex="0" role="button" aria-label="Upload photos" title="Upload photos">
+      <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="10" y="13" width="76" height="70" rx="13" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="5"/><circle cx="32" cy="34" r="8" fill="#ffd166"/><path d="M16 75 39 52l14 13 10-9 17 19" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 8v24M36 20l12-12 12 12" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </label>
+  </section>
+  <input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Camera">
+  <input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple aria-label="Upload photos">
+
+  <div class="middle-row">
+    <button class="manual-open" id="manualOpen" type="button" aria-label="Add ingredients" title="Add ingredients">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="13" y="7" width="38" height="50" rx="8" fill="#fff" stroke="#e85d0c" stroke-width="4"/><path d="M23 22h18M23 33h18M23 44h11" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/></svg>
+      <span class="plus" aria-hidden="true">+</span>
+      <span class="badge" id="manualBadge">0</span>
+    </button>
+    <div class="photo-counter" aria-label="Photos">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="7" stroke="#176b4d" stroke-width="3.5"/><circle cx="17" cy="19" r="4" fill="#f4b942"/><path d="m10 35 10-10 7 7 5-5 6 8" stroke="#176b4d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="photoCounter">0/15</span>
     </div>
   </div>
 
-  <button type="button" id="analyzeBtn">
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14 25a9 9 0 1 1 5-16 11 11 0 0 1 10 0 9 9 0 1 1 5 16v7H14v-7Z" fill="#fff"/><path d="M14 36h20v6H14v-6Z" fill="#ffd166"/></svg>
-    <span>Znajdź przepisy</span>
+  <div class="thumb-strip" id="imagePreview" aria-label="Selected photos"></div>
+
+  <button type="button" id="analyzeBtn" aria-label="Cook">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 34a12 12 0 1 1 7-21 15 15 0 0 1 14 0 12 12 0 1 1 7 21v9H18v-9Z" fill="#fff"/><path d="M18 47h28v9H18v-9Z" fill="#ffd166"/></svg>
+    <span>Cook</span>
   </button>
-  <button type="button" id="clearBtn" class="btn-secondary">Wyczyść</button>
   <div id="status" class="status" aria-live="polite"></div>
-  <div id="usageCounter" class="counter"></div>
-</section>
-
-<section class="card" aria-label="Wynik">
-  <div class="result-box">
-    <div class="result-title"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 16h28l-3 25H13L10 16Z" fill="#176b4d"/><path d="M17 16a7 7 0 0 1 14 0" stroke="#e85d0c" stroke-width="4" stroke-linecap="round"/></svg><h3>Produkty</h3></div>
-    <div id="productsContent"><div class="empty-state"><svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="27" stroke="#d8c9ae" stroke-width="5"/><path d="M22 38c5 6 23 6 28 0" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="29" r="3" fill="#e85d0c"/><circle cx="45" cy="29" r="3" fill="#e85d0c"/></svg><strong>Jeszcze pusto</strong></div></div>
-  </div>
-  <div class="result-box">
-    <div class="result-title"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 10c7-3 13-2 14 2v26c-1-4-7-5-14-2V10Z" fill="#e85d0c"/><path d="M38 10c-7-3-13-2-14 2v26c1-4 7-5 14-2V10Z" fill="#f4b942"/></svg><h3>Przepisy</h3></div>
-    <div id="recipesContent"><div class="empty-state"><svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><path d="M16 30h40l-5 25H21L16 30Z" fill="#dff2e5"/><path d="M13 30c7-13 18-19 23-19s16 6 23 19" stroke="#176b4d" stroke-width="6" stroke-linecap="round"/><path d="M28 43h16" stroke="#e85d0c" stroke-width="5" stroke-linecap="round"/></svg><strong>Tu pojawią się dania</strong></div></div>
-  </div>
-</section>
-<div class="ad-slot" data-ad-slot="banner-bottom"></div>
-<details><summary>Ustawienia techniczne</summary>
-<label for="apiKey">OpenAI API key (tylko testy)</label>
-<input type="password" id="apiKey" placeholder="wklej swój API key" autocomplete="off" autocapitalize="none" spellcheck="false">
-<details><summary>Debug</summary><div id="debug" class="debug-area"></div></details>
-</details>
 </main>
+
+<section class="sheet" id="manualSheet" aria-hidden="true">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Ingredients">
+    <div class="sheet-head">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="13" y="7" width="38" height="50" rx="8" fill="#fff" stroke="#e85d0c" stroke-width="4"/><path d="M23 22h18M23 33h18M23 44h11" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/></svg>
+      <span class="sheet-title">Ingredients</span>
+      <span class="spacer"></span>
+      <button class="icon-btn sheet-close" type="button" data-close="manualSheet" aria-label="Close">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m14 14 20 20M34 14 14 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <textarea id="manualIngredients" maxlength="2000" placeholder="2 eggs, cheese 100 g, milk…" aria-label="Ingredients"></textarea>
+    <div class="quick-chips" aria-label="Quick ingredients">
+      <button type="button" class="quick-chip" data-ingredient="eggs" aria-label="Eggs" title="Eggs">🥚</button>
+      <button type="button" class="quick-chip" data-ingredient="milk" aria-label="Milk" title="Milk">🥛</button>
+      <button type="button" class="quick-chip" data-ingredient="cheese" aria-label="Cheese" title="Cheese">🧀</button>
+      <button type="button" class="quick-chip" data-ingredient="bread" aria-label="Bread" title="Bread">🍞</button>
+      <button type="button" class="quick-chip" data-ingredient="tomatoes" aria-label="Tomatoes" title="Tomatoes">🍅</button>
+      <button type="button" class="quick-chip" data-ingredient="chicken" aria-label="Chicken" title="Chicken">🍗</button>
+    </div>
+    <button class="done-btn sheet-close" type="button" data-close="manualSheet" aria-label="Done">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m10 25 9 9 19-21" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</section>
+
+<section class="sheet results-sheet" id="resultsSheet" aria-hidden="true">
+  <div class="sheet-panel results-panel" role="dialog" aria-modal="true" aria-label="Recipes">
+    <div class="sheet-head">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 34a12 12 0 1 1 7-21 15 15 0 0 1 14 0 12 12 0 1 1 7 21v9H18v-9Z" fill="#176b4d"/><path d="M18 47h28v9H18v-9Z" fill="#f4b942"/></svg>
+      <span class="sheet-title">Recipes</span>
+      <span class="spacer"></span>
+      <button class="icon-btn sheet-close" type="button" data-close="resultsSheet" aria-label="Close">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m14 14 20 20M34 14 14 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="result-head">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 16h28l-3 25H13L10 16Z" fill="#176b4d"/><path d="M17 16a7 7 0 0 1 14 0" stroke="#e85d0c" stroke-width="4" stroke-linecap="round"/></svg>
+      <strong>Food</strong>
+    </div>
+    <div id="productsContent"></div>
+    <div class="result-head">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 10c7-3 13-2 14 2v26c-1-4-7-5-14-2V10Z" fill="#e85d0c"/><path d="M38 10c-7-3-13-2-14 2v26c1-4 7-5 14-2V10Z" fill="#f4b942"/></svg>
+      <strong>Recipes</strong>
+    </div>
+    <div id="recipesContent"></div>
+    <div class="ad-slot" data-ad-slot="banner-bottom" aria-label="Ad"></div>
+  </div>
+</section>
+
+<section class="sheet" id="settingsSheet" aria-hidden="true">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="sheet-head">
+      <span class="sheet-title">Settings</span>
+      <span class="spacer"></span>
+      <button class="icon-btn sheet-close" type="button" data-close="settingsSheet" aria-label="Close">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m14 14 20 20M34 14 14 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <label class="settings-label" for="apiKey">OpenAI API key</label>
+    <input type="password" id="apiKey" placeholder="API key" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <div id="usageCounter" class="counter"></div>
+    <details>
+      <summary>Debug</summary>
+      <div id="debug" class="debug-area"></div>
+    </details>
+  </div>
+</section>
+
 <script src="config.js"></script>
-  <script src="nutrition.js"></script>
-  <script src="ads.js"></script>
-  <script>
-    const apiKeyInput = document.getElementById("apiKey");
-    const imageInput = document.getElementById("imageInput");
-    const cameraInput = document.getElementById("cameraInput");
-    let selectedFiles = [];
-    let previewUrls = [];
-    const MAX_PHOTOS = 15;
-    const MAX_MANUAL_INGREDIENTS = 50;
-    const MAX_FILE_BYTES = 25 * 1024 * 1024;
-    const MAX_IMAGE_DIMENSION = 1600;
-    const analyzeBtn = document.getElementById("analyzeBtn");
-    const clearBtn = document.getElementById("clearBtn");
+<script src="nutrition.js"></script>
+<script src="ads.js"></script>
+<script>
+  const apiKeyInput = document.getElementById("apiKey");
+  const imageInput = document.getElementById("imageInput");
+  const cameraInput = document.getElementById("cameraInput");
+  let selectedFiles = [];
+  let previewUrls = [];
+  const MAX_PHOTOS = 15;
+  const MAX_MANUAL_INGREDIENTS = 50;
+  const MAX_FILE_BYTES = 25 * 1024 * 1024;
+  const MAX_IMAGE_DIMENSION = 1600;
+  const analyzeBtn = document.getElementById("analyzeBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const statusEl = document.getElementById("status");
+  const usageCounterEl = document.getElementById("usageCounter");
+  const photoCounterEl = document.getElementById("photoCounter");
+  const manualIngredientsInput = document.getElementById("manualIngredients");
+  const manualBadge = document.getElementById("manualBadge");
+  const imagePreview = document.getElementById("imagePreview");
+  const productsContent = document.getElementById("productsContent");
+  const recipesContent = document.getElementById("recipesContent");
+  const debugEl = document.getElementById("debug");
+  let analysisCount = 0;
+  let statusTimer = null;
+  const recipeState = {};
 
-    const statusEl = document.getElementById("status");
-    const usageCounterEl = document.getElementById("usageCounter");
-    const photoCounterEl = document.getElementById("photoCounter");
-    const photoProgressEl = document.getElementById("photoProgress");
-    const photoDotsEl = document.getElementById("photoDots");
-    const manualIngredientsInput = document.getElementById("manualIngredients");
-    const imagePreview = document.getElementById("imagePreview");
+  function setStatus(msg, error = false) {
+    statusEl.textContent = msg || "";
+    statusEl.className = "status" + (error ? " error" : "") + (msg ? " show" : "");
+    clearTimeout(statusTimer);
+    if (msg) statusTimer = setTimeout(() => statusEl.classList.remove("show"), error ? 5200 : 3200);
+  }
 
-    const productsContent = document.getElementById("productsContent");
-    const recipesContent = document.getElementById("recipesContent");
-    const debugEl = document.getElementById("debug");
+  function openSheet(id) {
+    const sheet = document.getElementById(id);
+    sheet.classList.add("open");
+    sheet.setAttribute("aria-hidden", "false");
+    if (id === "manualSheet") setTimeout(() => manualIngredientsInput.focus(), 60);
+    if (id === "settingsSheet") setTimeout(() => apiKeyInput.focus(), 60);
+  }
+  function closeSheet(id) {
+    const sheet = document.getElementById(id);
+    sheet.classList.remove("open");
+    sheet.setAttribute("aria-hidden", "true");
+    updateManualBadge();
+  }
+  document.getElementById("manualOpen").addEventListener("click", () => openSheet("manualSheet"));
+  document.getElementById("settingsOpen").addEventListener("click", () => openSheet("settingsSheet"));
+  document.querySelectorAll(".sheet-close").forEach((btn) => {
+    btn.addEventListener("click", () => closeSheet(btn.dataset.close));
+  });
+  document.querySelectorAll(".sheet").forEach((sheet) => {
+    sheet.addEventListener("click", (event) => {
+      if (event.target === sheet) closeSheet(sheet.id);
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll(".sheet.open").forEach((sheet) => closeSheet(sheet.id));
+  });
 
-    let analysisCount = 0;
-    const recipeState = {}; // "idx" -> true/false
+  function updateUsageCounter() {
+    usageCounterEl.textContent = analysisCount ? "Analyses: " + analysisCount : "";
+  }
+  function updatePhotoCounter() {
+    photoCounterEl.textContent = selectedFiles.length + "/" + MAX_PHOTOS;
+  }
+  function parseManualIngredients() {
+    const seen = new Set();
+    return manualIngredientsInput.value
+      .split(/[\n,;]+/)
+      .map((item) => item.replace(/^\s*(?:[-–*•]|\d+[.)])\s*/, "").trim())
+      .filter((item) => {
+        const key = item.toLocaleLowerCase("en-GB");
+        if (!item || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, MAX_MANUAL_INGREDIENTS);
+  }
+  function updateManualBadge() {
+    const count = parseManualIngredients().length;
+    manualBadge.textContent = count;
+    manualBadge.classList.toggle("on", count > 0);
+  }
+  manualIngredientsInput.addEventListener("input", updateManualBadge);
 
-    function setStatus(msg, error = false) {
-      statusEl.textContent = msg || "";
-      statusEl.className = "status" + (error ? " error" : "");
-    }
+  function emptyIcon() {
+    const wrap = document.createElement("div");
+    wrap.className = "empty-icon";
+    wrap.innerHTML = '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="27" stroke="#d8c9ae" stroke-width="5"/><path d="M22 38c5 6 23 6 28 0" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="29" r="3" fill="#e85d0c"/><circle cx="45" cy="29" r="3" fill="#e85d0c"/></svg>';
+    return wrap;
+  }
+  function loadingIcon() {
+    const wrap = document.createElement("div");
+    wrap.className = "loading";
+    wrap.innerHTML = '<div class="spinner" aria-label="Loading"></div>';
+    return wrap;
+  }
 
-    function updateUsageCounter() {
-      if (!analysisCount) {
-        usageCounterEl.textContent = "";
-        return;
+  function revokePreviewUrls() {
+    previewUrls.forEach((url) => { try { URL.revokeObjectURL(url); } catch (e) {} });
+    previewUrls = [];
+  }
+  function renderPreview() {
+    revokePreviewUrls();
+    imagePreview.innerHTML = "";
+    if (!selectedFiles.length) {
+      const empty = document.createElement("div");
+      empty.className = "thumb-empty";
+      for (let i = 0; i < MAX_PHOTOS; i++) {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        empty.appendChild(dot);
       }
-      usageCounterEl.textContent = "Analiz wykonanych w tej sesji: " + analysisCount;
+      imagePreview.appendChild(empty);
+      updatePhotoCounter();
+      return;
     }
-
-    function updatePhotoCounter() {
-      photoCounterEl.textContent = selectedFiles.length + " / " + MAX_PHOTOS + " zdjęć";
-      photoProgressEl.style.width = Math.min(100, selectedFiles.length / MAX_PHOTOS * 100) + "%";
-      if (photoDotsEl) {
-        photoDotsEl.innerHTML = "";
-        for (let i = 0; i < MAX_PHOTOS; i++) {
-          const dot = document.createElement("span");
-          dot.className = "photo-dot" + (i < selectedFiles.length ? " on" : "");
-          photoDotsEl.appendChild(dot);
-        }
-      }
-    }
-
-    function parseManualIngredients() {
-      const seen = new Set();
-      return manualIngredientsInput.value
-        .split(/[\n,;]+/)
-        .map((item) => item.replace(/^\s*(?:[-–*•]|\d+[.)])\s*/, "").trim())
-        .filter((item) => {
-          const key = item.toLocaleLowerCase("pl-PL");
-          if (!item || seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        })
-        .slice(0, MAX_MANUAL_INGREDIENTS);
-    }
-
-    function emptyState(title, text) {
+    selectedFiles.forEach((file, index) => {
       const wrap = document.createElement("div");
-      wrap.className = "empty-state";
-      wrap.innerHTML = '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="27" stroke="#d8c9ae" stroke-width="5"/><path d="M22 38c5 6 23 6 28 0" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="29" r="3" fill="#e85d0c"/><circle cx="45" cy="29" r="3" fill="#e85d0c"/></svg>';
-      const inner = document.createElement("div");
-      const strong = document.createElement("strong");
-      strong.textContent = title;
-      inner.appendChild(strong);
-      inner.appendChild(document.createTextNode(text));
-      wrap.appendChild(inner);
-      return wrap;
-    }
-
-    // MINIATURKI
-    function revokePreviewUrls() {
-      previewUrls.forEach((url) => { try { URL.revokeObjectURL(url); } catch (e) {} });
-      previewUrls = [];
-    }
-    function renderPreview() {
-      revokePreviewUrls();
-      imagePreview.innerHTML = "";
-      if (!selectedFiles.length) {
-        imagePreview.style.display = "none";
-        updatePhotoCounter();
-        return;
-      }
-      imagePreview.style.display = "flex";
-      selectedFiles.forEach((file, index) => {
-        const wrap = document.createElement("div");
-        wrap.className = "preview-thumb";
-        const img = document.createElement("img");
-        img.alt = "Zdjęcie " + (index + 1) + (file.name ? ": " + file.name : "");
-        if (typeof URL !== "undefined" && URL.createObjectURL) {
-          const url = URL.createObjectURL(file);
-          previewUrls.push(url);
-          img.src = url;
-        } else {
-          const reader = new FileReader();
-          reader.onload = (e) => { img.src = e.target.result; };
-          reader.readAsDataURL(file);
-        }
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.className = "preview-remove";
-        removeBtn.textContent = "×";
-        removeBtn.setAttribute("aria-label", "Usuń zdjęcie " + (index + 1));
-        removeBtn.addEventListener("click", () => {
-          selectedFiles.splice(index, 1);
-          renderPreview();
-          setStatus(selectedFiles.length ? "Wybrano zdjęć: " + selectedFiles.length : "Brak wybranych zdjęć.");
-        });
-        wrap.appendChild(img);
-        wrap.appendChild(removeBtn);
-        imagePreview.appendChild(wrap);
-      });
-      updatePhotoCounter();
-    }
-    function isImageFile(file) {
-      return (file.type && file.type.indexOf("image/") === 0) ||
-        /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name || "");
-    }
-    function addFiles(input) {
-      const incoming = Array.from(input.files || []);
-      input.value = "";
-      if (!incoming.length) return;
-      const problems = [];
-      incoming.forEach((file) => {
-        if (!isImageFile(file)) { problems.push((file.name || "plik") + ": to nie jest zdjęcie"); return; }
-        if (file.size > MAX_FILE_BYTES) { problems.push((file.name || "zdjęcie") + ": za duże (maks. 25 MB)"); return; }
-        const duplicate = selectedFiles.some((f) =>
-          f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
-        if (duplicate) return;
-        if (selectedFiles.length >= MAX_PHOTOS) { problems.push("maksymalnie " + MAX_PHOTOS + " zdjęć"); return; }
-        selectedFiles.push(file);
-      });
-      renderPreview();
-      if (problems.length) {
-        setStatus("Wybrano zdjęć: " + selectedFiles.length + ". Pominięto: " + problems.join("; "), true);
+      wrap.className = "preview-thumb";
+      const img = document.createElement("img");
+      img.alt = "Photo " + (index + 1);
+      if (typeof URL !== "undefined" && URL.createObjectURL) {
+        const url = URL.createObjectURL(file);
+        previewUrls.push(url);
+        img.src = url;
       } else {
-        setStatus("Wybrano zdjęć: " + selectedFiles.length);
+        const reader = new FileReader();
+        reader.onload = (e) => { img.src = e.target.result; };
+        reader.readAsDataURL(file);
       }
-    }
-    document.querySelectorAll(".quick-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const ingredient = chip.dataset.ingredient;
-        const current = parseManualIngredients();
-        if (!current.some((item) => item.toLocaleLowerCase("pl-PL") === ingredient)) {
-          manualIngredientsInput.value = current.concat(ingredient).join(", ");
-        }
-        manualIngredientsInput.focus();
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "preview-remove";
+      removeBtn.textContent = "×";
+      removeBtn.setAttribute("aria-label", "Remove photo " + (index + 1));
+      removeBtn.addEventListener("click", () => {
+        selectedFiles.splice(index, 1);
+        renderPreview();
       });
+      wrap.appendChild(img);
+      wrap.appendChild(removeBtn);
+      imagePreview.appendChild(wrap);
     });
-    imageInput.addEventListener("change", () => addFiles(imageInput));
-    cameraInput.addEventListener("change", () => addFiles(cameraInput));
-
-    function blobToDataUrl(blob) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = (e) => resolve(e.target.result);
-        r.onerror = () => reject(new Error("Nie udało się odczytać zdjęcia."));
-        r.readAsDataURL(blob);
-      });
-    }
-
-    // Duże zdjęcia z aparatu zmniejszamy przed wysyłką: szybciej, taniej
-    // i bez przekraczania limitów API. Format, którego przeglądarka nie
-    // umie zdekodować (np. część HEIC), zgłaszamy po nazwie pliku.
-    async function imageToDataUrl(file) {
-      if (typeof createImageBitmap === "function" && typeof document !== "undefined") {
-        let bitmap;
-        try {
-          bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-        } catch (e) {
-          try { bitmap = await createImageBitmap(file); }
-          catch (e2) {
-            throw new Error("Nie udało się otworzyć zdjęcia „" + (file.name || "") +
-              "”. Zapisz je jako JPG/PNG i spróbuj ponownie.");
-          }
-        }
-        try {
-          const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
-          if (scale >= 1 && file.size <= 2 * 1024 * 1024) return await blobToDataUrl(file);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-          if (!blob) throw new Error("Nie udało się przygotować zdjęcia „" + (file.name || "") + "”.");
-          return await blobToDataUrl(blob);
-        } finally {
-          if (bitmap.close) bitmap.close();
-        }
+    updatePhotoCounter();
+  }
+  function isImageFile(file) {
+    return (file.type && file.type.indexOf("image/") === 0) ||
+      /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name || "");
+  }
+  function addFiles(input) {
+    const incoming = Array.from(input.files || []);
+    input.value = "";
+    if (!incoming.length) return;
+    const problems = [];
+    incoming.forEach((file) => {
+      if (!isImageFile(file)) { problems.push("not a photo"); return; }
+      if (file.size > MAX_FILE_BYTES) { problems.push("photo over 25 MB"); return; }
+      const duplicate = selectedFiles.some((f) =>
+        f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
+      if (duplicate) return;
+      if (selectedFiles.length >= MAX_PHOTOS) { problems.push("15 max"); return; }
+      selectedFiles.push(file);
+    });
+    renderPreview();
+    if (problems.length) setStatus(problems.join(" · "), true);
+  }
+  document.querySelectorAll(".quick-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const ingredient = chip.dataset.ingredient;
+      const current = parseManualIngredients();
+      if (!current.some((item) => item.toLocaleLowerCase("en-GB") === ingredient)) {
+        manualIngredientsInput.value = current.concat(ingredient).join(", ");
       }
-      return blobToDataUrl(file);
-    }
-
-    async function readFilesAsDataUrls(files) {
-      const urls = [];
-      for (const file of files) urls.push(await imageToDataUrl(file));
-      return urls;
-    }
-
-    analyzeBtn.addEventListener("click", async () => {
-      const apiKey = apiKeyInput.value.trim();
-      if (!proxyUrl() && !apiKey) {
-        setStatus("Podaj API key albo skonfiguruj proxy w config.js.", true);
-        return;
+      updateManualBadge();
+      manualIngredientsInput.focus();
+    });
+  });
+  document.querySelectorAll(".picker-btn").forEach((btn) => {
+    btn.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        document.getElementById(btn.htmlFor).click();
       }
+    });
+  });
+  imageInput.addEventListener("change", () => addFiles(imageInput));
+  cameraInput.addEventListener("change", () => addFiles(cameraInput));
 
-      const files = selectedFiles;
-      const manualIngredients = parseManualIngredients();
-      if (!files.length && !manualIngredients.length) {
-        setStatus("Dodaj co najmniej jedno zdjęcie albo wpisz składniki ręcznie.", true);
-        manualIngredientsInput.focus();
-        return;
-      }
-
-      productsContent.textContent = "Analizuję...";
-      recipesContent.textContent = "Analizuję...";
-      debugEl.textContent = "";
-      Object.keys(recipeState).forEach((k) => delete recipeState[k]);
-
-      analyzeBtn.disabled = true;
-      clearBtn.disabled = true;
-
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = (e) => resolve(e.target.result);
+      r.onerror = () => reject(new Error("Could not read photo."));
+      r.readAsDataURL(blob);
+    });
+  }
+  async function imageToDataUrl(file) {
+    if (typeof createImageBitmap === "function" && typeof document !== "undefined") {
+      let bitmap;
       try {
-        setStatus(files.length
-          ? "Analizuję zdjęcia i ręczne składniki razem..."
-          : "Analizuję ręcznie wpisane składniki...");
-        const dataUrls = await readFilesAsDataUrls(files);
-
-        const responseText = await callAnalyze(apiKey, dataUrls, manualIngredients);
-        debugEl.textContent = responseText;
-        if (!responseText || !responseText.trim()) {
-          throw new Error("AI zwróciło pustą odpowiedź. Spróbuj ponownie.");
-        }
-
-        const { products, recipes } = parseModelOutput(responseText);
-
-        renderProducts(products, manualIngredients);
-        renderRecipes(recipes);
-
-        analysisCount++;
-        updateUsageCounter();
-        setStatus("Gotowe ✔");
-        if (window.Snap2CookAds) window.Snap2CookAds.maybeShowInterstitial();
-      } catch (err) {
-        console.error(err);
-        setStatus("Błąd: " + err.message, true);
-        productsContent.textContent = "Błąd analizy.";
-        recipesContent.textContent = "Błąd analizy.";
-      } finally {
-        analyzeBtn.disabled = false;
-        clearBtn.disabled = false;
-      }
-    });
-
-    clearBtn.addEventListener("click", () => {
-      imageInput.value = "";
-      cameraInput.value = "";
-      selectedFiles = [];
-      revokePreviewUrls();
-      imagePreview.innerHTML = "";
-      imagePreview.style.display = "none";
-      manualIngredientsInput.value = "";
-      productsContent.innerHTML = "";
-      productsContent.appendChild(emptyState("Jeszcze pusto", "Dodaj zdjęcia lub składniki powyżej."));
-      recipesContent.innerHTML = "";
-      recipesContent.appendChild(emptyState("Przepisy pojawią się tutaj", "Po analizie dostaniesz 3 propozycje."));
-      updatePhotoCounter();
-      debugEl.textContent = "";
-      setStatus("");
-      Object.keys(recipeState).forEach((k) => delete recipeState[k]);
-    });
-
-
-    function proxyUrl() {
-      const cfg = window.SNAP2COOK_CONFIG || {};
-      return String(cfg.proxyUrl || "").trim().replace(/\/+$/, "");
-    }
-
-    // Analiza przez backend-proxy: klucz OpenAI jest na serwerze (secret
-    // workera), aplikacja wysyła tylko zdjęcia i dostaje tekst odpowiedzi.
-    async function callProxy(imageUrls, manualIngredients) {
-      const base = proxyUrl();
-      const url = base.endsWith("/analyze") ? base : base + "/analyze";
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 90000) : null;
-      let res;
-      try {
-        res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ images: imageUrls, manualIngredients }),
-          signal: controller ? controller.signal : undefined,
-        });
+        bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
       } catch (e) {
-        if (e && e.name === "AbortError") {
-          throw new Error("Analiza trwała za długo (90 s). Sprawdź internet i spróbuj ponownie.");
-        }
-        throw new Error("Brak połączenia z serwerem analizy. Sprawdź internet i spróbuj ponownie.");
+        try { bitmap = await createImageBitmap(file); }
+        catch (e2) { throw new Error("Could not open photo. Use JPG or PNG."); }
+      }
+      try {
+        const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+        if (scale >= 1 && file.size <= 2 * 1024 * 1024) return await blobToDataUrl(file);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+        if (!blob) throw new Error("Could not prepare photo.");
+        return await blobToDataUrl(blob);
       } finally {
-        if (timeoutId) clearTimeout(timeoutId);
+        if (bitmap.close) bitmap.close();
       }
-      let data = null;
-      try { data = await res.json(); } catch (e) { /* odpowiedź nie-JSON */ }
-      if (!res.ok) {
-        throw new Error((data && data.error) || ("Błąd serwera analizy (HTTP " + res.status + ")."));
-      }
-      return data && typeof data.text === "string" ? data.text : "";
+    }
+    return blobToDataUrl(file);
+  }
+  async function readFilesAsDataUrls(files) {
+    const urls = [];
+    for (const file of files) urls.push(await imageToDataUrl(file));
+    return urls;
+  }
+
+  analyzeBtn.addEventListener("click", async () => {
+    const apiKey = apiKeyInput.value.trim();
+    const files = selectedFiles;
+    const manualIngredients = parseManualIngredients();
+    if (!files.length && !manualIngredients.length) {
+      setStatus("Add a photo or ingredient", true);
+      const row = document.getElementById("pickerRow");
+      row.classList.remove("shake");
+      void row.offsetWidth;
+      row.classList.add("shake");
+      return;
+    }
+    if (!proxyUrl() && !apiKey) {
+      setStatus("Add API key", true);
+      openSheet("settingsSheet");
+      return;
     }
 
-    // Proxy ma pierwszeństwo; własny klucz to fallback do testów lokalnych.
-    async function callAnalyze(apiKey, imageUrls, manualIngredients) {
-      if (proxyUrl()) return callProxy(imageUrls, manualIngredients);
-      return callOpenAI(apiKey, imageUrls, manualIngredients);
+    productsContent.innerHTML = "";
+    productsContent.appendChild(loadingIcon());
+    recipesContent.innerHTML = "";
+    recipesContent.appendChild(loadingIcon());
+    debugEl.textContent = "";
+    Object.keys(recipeState).forEach((k) => delete recipeState[k]);
+    openSheet("resultsSheet");
+    analyzeBtn.disabled = true;
+    clearBtn.disabled = true;
+
+    try {
+      const dataUrls = await readFilesAsDataUrls(files);
+      const responseText = await callAnalyze(apiKey, dataUrls, manualIngredients);
+      debugEl.textContent = responseText;
+      if (!responseText || !responseText.trim()) throw new Error("Empty AI response. Try again.");
+      const parsed = parseModelOutput(responseText);
+      renderProducts(parsed.products, manualIngredients);
+      renderRecipes(parsed.recipes);
+      analysisCount++;
+      updateUsageCounter();
+      if (window.Snap2CookAds) window.Snap2CookAds.maybeShowInterstitial();
+    } catch (err) {
+      console.error(err);
+      setStatus(err.message, true);
+      productsContent.innerHTML = "";
+      productsContent.appendChild(emptyIcon());
+      recipesContent.textContent = err.message;
+    } finally {
+      analyzeBtn.disabled = false;
+      clearBtn.disabled = false;
     }
+  });
 
-    function buildPrompt(manualIngredients, hasPhotos) {
-      const manualText = manualIngredients.length
-        ? manualIngredients.map((item) => "- " + item).join("\n")
-        : "(brak)";
-      return `
-Jesteś asystentem kuchennym. ${hasPhotos ? "Dostajesz zdjęcia z kuchni (lodówka, szafki, zamrażarka, blat) oraz ręczną listę składników." : "Dostajesz ręczną listę składników; nie ma zdjęć."}
+  clearBtn.addEventListener("click", () => {
+    imageInput.value = "";
+    cameraInput.value = "";
+    selectedFiles = [];
+    manualIngredientsInput.value = "";
+    productsContent.innerHTML = "";
+    recipesContent.innerHTML = "";
+    debugEl.textContent = "";
+    Object.keys(recipeState).forEach((k) => delete recipeState[k]);
+    renderPreview();
+    updateManualBadge();
+    setStatus("");
+  });
 
-Składniki dopisane ręcznie przez użytkownika:
+  function proxyUrl() {
+    const cfg = window.SNAP2COOK_CONFIG || {};
+    return String(cfg.proxyUrl || "").trim().replace(/\/+$/, "");
+  }
+  async function callProxy(imageUrls, manualIngredients) {
+    const base = proxyUrl();
+    const url = base.endsWith("/analyze") ? base : base + "/analyze";
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 90000) : null;
+    let res;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ images: imageUrls, manualIngredients }),
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (e) {
+      if (e && e.name === "AbortError") throw new Error("Timed out. Try again.");
+      throw new Error("No connection. Try again.");
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error((data && data.error) || ("Server error " + res.status + "."));
+    return data && typeof data.text === "string" ? data.text : "";
+  }
+  async function callAnalyze(apiKey, imageUrls, manualIngredients) {
+    if (proxyUrl()) return callProxy(imageUrls, manualIngredients);
+    return callOpenAI(apiKey, imageUrls, manualIngredients);
+  }
+  function buildPrompt(manualIngredients, hasPhotos) {
+    const manualText = manualIngredients.length
+      ? manualIngredients.map((item) => "- " + item).join("\n")
+      : "(none)";
+    return `
+You are a cooking assistant. ${hasPhotos ? "Use the kitchen photos and the manual ingredient list together." : "Use the manual ingredient list. There are no photos."}
+
+Manual ingredients:
 ${manualText}
 
-Twoje zadania:
-1) ${hasPhotos ? "Ze zdjęć i ręcznej listy razem" : "Z ręcznej listy"} wypisz produkty w sekcji "Produkty:" (lista wypunktowana). Ręczne składniki koniecznie uwzględnij, zachowaj podane ilości i nie dubluj produktów.
-2) W sekcji "Przepisy:" zaproponuj DOKŁADNIE 3 proste dania, które można zrobić z tych produktów.
-   Możesz założyć, że w domu są zawsze: sól, pieprz, olej, woda, mąka, podstawowe przyprawy.
+Tasks:
+1) In "Products:", list the food found ${hasPhotos ? "in the photos and manual list" : "in the manual list"}. Include every manual ingredient, keep quantities, and do not duplicate items.
+2) In "Recipes:", suggest exactly 3 simple dishes using those foods.
+Assume salt, pepper, oil, water, flour and basic spices are available.
 
-FORMAT ODPOWIEDZI (dokładnie):
+Reply in English, exactly in this format:
 
-Produkty:
-- produkt 1
-- produkt 2
-- produkt 3
+Products:
+- item 1
+- item 2
+- item 3
 
-Przepisy:
-1. NAZWA DANIA
-Opis: krótki opis dania.
-Porcje: 2
-Składniki:
-- składnik 1 (ilość w gramach, np. 200 g)
-- składnik 2 (ilość w gramach, np. 2 szt)
-Kroki:
-- krok 1
-- krok 2
+Recipes:
+1. DISH NAME
+Description: short description.
+Servings: 2
+Ingredients:
+- ingredient 1 (200 g)
+- ingredient 2 (2 pieces)
+Steps:
+- step 1
+- step 2
 
-2. NAZWA DANIA
-Opis: ...
-Porcje: ...
-Składniki:
-- ... (ilość w gramach)
-Kroki:
+2. DISH NAME
+Description: ...
+Servings: ...
+Ingredients:
+- ... (grams)
+Steps:
 - ...
 
-3. NAZWA DANIA
-Opis: ...
-Porcje: ...
-Składniki:
-- ... (ilość w gramach)
-Kroki:
+3. DISH NAME
+Description: ...
+Servings: ...
+Ingredients:
+- ... (grams)
+Steps:
 - ...
 
-Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
+Add nothing outside this format.
 `;
+  }
+  async function callOpenAI(apiKey, imageUrls, manualIngredients) {
+    const prompt = buildPrompt(manualIngredients, imageUrls.length > 0);
+    const body = {
+      model: "gpt-4o-mini",
+      temperature: 0.5,
+      messages: [
+        { role: "system", content: "You extract ingredients from photos and generate simple recipes in English." },
+        { role: "user", content: [
+          { type: "text", text: prompt },
+          ...imageUrls.map((url) => ({ type: "image_url", image_url: { url } }))
+        ] }
+      ]
+    };
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 90000) : null;
+    let res;
+    try {
+      res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+        body: JSON.stringify(body),
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (e) {
+      if (e && e.name === "AbortError") throw new Error("Timed out. Try again.");
+      throw new Error("No connection. Try again.");
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
-
-    async function callOpenAI(apiKey, imageUrls, manualIngredients) {
-      const prompt = buildPrompt(manualIngredients, imageUrls.length > 0);
-
-      const contentBlocks = [
-        { type: "text", text: prompt },
-        ...imageUrls.map((url) => ({
-          type: "image_url",
-          image_url: { url },
-        })),
-      ];
-
-      const body = {
-        model: "gpt-4o-mini",
-        temperature: 0.5,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a helpful cooking assistant that extracts ingredients from multiple photos and generates simple recipes in Polish.",
-          },
-          {
-            role: "user",
-            content: contentBlocks,
-          },
-        ],
-      };
-
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 90000) : null;
-      let res;
+    if (!res.ok) {
+      let detail = "";
       try {
-        res = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + apiKey,
-          },
-          body: JSON.stringify(body),
-          signal: controller ? controller.signal : undefined,
-        });
-      } catch (e) {
-        if (e && e.name === "AbortError") {
-          throw new Error("Analiza trwała za długo (90 s). Sprawdź internet i spróbuj ponownie.");
-        }
-        throw new Error("Brak połączenia z AI. Sprawdź internet i spróbuj ponownie.");
-      } finally {
-        if (timeoutId) clearTimeout(timeoutId);
-      }
-
-      if (!res.ok) {
-        let detail = "";
-        try {
-          const errData = await res.json();
-          detail = (errData && errData.error && errData.error.message) || "";
-        } catch (e) { /* odpowiedź nie-JSON */ }
-        if (res.status === 401) throw new Error("Klucz OpenAI jest nieprawidłowy albo został cofnięty (revoke). Utwórz nowy klucz i wklej go ponownie.");
-        if (res.status === 429) throw new Error("Limit OpenAI albo brak środków na koncie API. Sprawdź saldo/limity na platform.openai.com.");
-        if (res.status === 400) throw new Error("AI odrzuciło zdjęcia lub zapytanie" + (detail ? ": " + detail : "."));
-        throw new Error("Błąd AI (HTTP " + res.status + ")" + (detail ? ": " + detail : ". Spróbuj ponownie."));
-      }
-
-      const data = await res.json();
-      const content = data && data.choices && data.choices[0] &&
-        data.choices[0].message && data.choices[0].message.content;
-      return typeof content === "string" ? content : "";
+        const errData = await res.json();
+        detail = (errData && errData.error && errData.error.message) || "";
+      } catch (e) {}
+      if (res.status === 401) throw new Error("Invalid API key.");
+      if (res.status === 429) throw new Error("API limit or no credit.");
+      if (res.status === 400) throw new Error("AI rejected the request" + (detail ? ": " + detail : "."));
+      throw new Error("AI error " + res.status + (detail ? ": " + detail : "."));
     }
+    const data = await res.json();
+    const content = data && data.choices && data.choices[0] &&
+      data.choices[0].message && data.choices[0].message.content;
+    return typeof content === "string" ? content : "";
+  }
 
-    function cleanModelText(text) {
-      return String(text || "")
-        .replace(/^\s*```(?:markdown)?\s*/i, "")
-        .replace(/\s*```\s*$/i, "")
-        .trim();
-    }
-
-    function parseModelOutput(text) {
-      const cleaned = cleanModelText(text);
-      const heading = "(?:^|\\n)\\s*(?:#{1,3}\\s*)?(?:\\*\\*)?";
-      const prodRegex = new RegExp(heading + "Produkty\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*?)" + heading + "Przepisy\\s*:?\\s*(?:\\*\\*)?\\s*:?", "i");
-      const recipRegex = new RegExp(heading + "Przepisy\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*)", "i");
-      let products = "";
-      let recipes = "";
-      const prodMatch = cleaned.match(prodRegex);
-      if (prodMatch) products = prodMatch[1].trim();
-      const recipMatch = cleaned.match(recipRegex);
-      if (recipMatch) recipes = recipMatch[1].trim();
-      if (!products && !recipes) return { products: "", recipes: cleaned };
-      return { products, recipes };
-    }
-
-    function renderProducts(productsText, manualIngredients = []) {
-      if (!productsText && !manualIngredients.length) {
-        productsContent.innerHTML = "";
-        productsContent.appendChild(emptyState("Nie rozpoznano produktów", "Spróbuj wyraźniejszego zdjęcia albo dopisz składniki ręcznie."));
-        return;
+  function cleanModelText(text) {
+    return String(text || "")
+      .replace(/^\s*```(?:markdown)?\s*/i, "")
+      .replace(/\s*```\s*$/i, "")
+      .trim();
+  }
+  function parseModelOutput(text) {
+    const cleaned = cleanModelText(text);
+    const heading = "(?:^|\\n)\\s*(?:#{1,3}\\s*)?(?:\\*\\*)?";
+    const prodRegex = new RegExp(heading + "(?:Products|Produkty)\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*?)" + heading + "(?:Recipes|Przepisy)\\s*:?\\s*(?:\\*\\*)?\\s*:?", "i");
+    const recipRegex = new RegExp(heading + "(?:Recipes|Przepisy)\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*)", "i");
+    let products = "";
+    let recipes = "";
+    const prodMatch = cleaned.match(prodRegex);
+    if (prodMatch) products = prodMatch[1].trim();
+    const recipMatch = cleaned.match(recipRegex);
+    if (recipMatch) recipes = recipMatch[1].trim();
+    if (!products && !recipes) return { products: "", recipes: cleaned };
+    return { products, recipes };
+  }
+  function renderProducts(productsText, manualIngredients = []) {
+    const items = String(productsText || "")
+      .split(/\r?\n/)
+      .map((l) => l.trim().replace(/^(?:[-–*•]|\d+[.)])\s*/, "").replace(/\*\*/g, "").trim())
+      .filter(Boolean);
+    manualIngredients.forEach((manual) => {
+      const normalized = manual.toLocaleLowerCase("en-GB");
+      if (!items.some((item) => item.toLocaleLowerCase("en-GB").includes(normalized) ||
+          normalized.includes(item.toLocaleLowerCase("en-GB")))) {
+        items.push(manual + " (added)");
       }
-
-      const lines = productsText
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-
-      const items = lines
-        .map((l) => l.replace(/^(?:[-–*•]|\d+[.)])\s*/, "").replace(/\*\*/g, "").trim())
-        .filter(Boolean);
-      manualIngredients.forEach((manual) => {
-        const normalized = manual.toLocaleLowerCase("pl-PL");
-        if (!items.some((item) => item.toLocaleLowerCase("pl-PL").includes(normalized) || normalized.includes(item.toLocaleLowerCase("pl-PL")))) {
-          items.push(manual + " (dopisane ręcznie)");
-        }
-      });
-
-      if (!items.length) {
-        productsContent.textContent = productsText;
-        return;
-      }
-
-      const ul = document.createElement("ul");
-      ul.className = "product-chips";
-      items.forEach((item) => {
-        const li = document.createElement("li");
-        li.textContent = item;
-        ul.appendChild(li);
-      });
-
-      productsContent.innerHTML = "";
-      productsContent.appendChild(ul);
+    });
+    productsContent.innerHTML = "";
+    if (!items.length) {
+      productsContent.appendChild(emptyIcon());
+      return;
     }
-
-    function splitRecipes(recipesText) {
-      const lines = String(recipesText || "").split(/\r?\n/);
-      const starts = [];
-      let expected = 1;
-      lines.forEach((line, i) => {
-        const m = line.match(/^\s*(?:#{1,3}\s*)?(\d+)[.)]\s+(.+)$/);
-        if (!m || parseInt(m[1], 10) !== expected) return;
-        const title = m[2].replace(/\*\*/g, "").trim();
-        const letters = title.replace(/[^A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]/g, "");
-        const upper = letters.replace(/[^A-ZĄĆĘŁŃÓŚŹŻ]/g, "").length;
-        const mostlyUpper = letters.length >= 3 && upper / letters.length >= 0.7;
-        const lookahead = lines.slice(i + 1, i + 4).join("\n");
-        const hasRecipeFields = /(Opis|Porcje|Składniki)\s*:/i.test(lookahead);
-        if (mostlyUpper || hasRecipeFields) {
-          starts.push(i);
-          expected++;
-        }
-      });
-      if (!starts.length) return [String(recipesText || "").trim()].filter(Boolean);
-      return starts.map((startIdx, idx) =>
-        lines.slice(startIdx, idx + 1 < starts.length ? starts[idx + 1] : lines.length)
-          .join("\n").trim()).filter(Boolean);
-    }
-
-    function renderRecipes(recipesText) {
-      if (!recipesText) {
-        recipesContent.textContent = "Brak propozycji dań.";
-        return;
+    const ul = document.createElement("ul");
+    ul.className = "product-chips";
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    productsContent.appendChild(ul);
+  }
+  function splitRecipes(recipesText) {
+    const lines = String(recipesText || "").split(/\r?\n/);
+    const starts = [];
+    let expected = 1;
+    lines.forEach((line, i) => {
+      const m = line.match(/^\s*(?:#{1,3}\s*)?(\d+)[.)]\s+(.+)$/);
+      if (!m || parseInt(m[1], 10) !== expected) return;
+      const title = m[2].replace(/\*\*/g, "").trim();
+      const letters = title.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "");
+      const upper = letters.replace(/[^A-ZÀ-ÖØ-Þ]/g, "").length;
+      const mostlyUpper = letters.length >= 3 && upper / letters.length >= 0.7;
+      const lookahead = lines.slice(i + 1, i + 4).join("\n");
+      const hasRecipeFields = /(Description|Servings|Ingredients|Opis|Porcje|Składniki)\s*:/i.test(lookahead);
+      if (mostlyUpper || hasRecipeFields) {
+        starts.push(i);
+        expected++;
       }
-      recipesContent.innerHTML = "";
-      splitRecipes(recipesText).forEach((part, idx) => {
-        recipesContent.appendChild(createRecipeCard(part, String(idx)));
-      });
+    });
+    if (!starts.length) return [String(recipesText || "").trim()].filter(Boolean);
+    return starts.map((startIdx, idx) =>
+      lines.slice(startIdx, idx + 1 < starts.length ? starts[idx + 1] : lines.length)
+        .join("\n").trim()).filter(Boolean);
+  }
+  function renderRecipes(recipesText) {
+    recipesContent.innerHTML = "";
+    if (!recipesText) {
+      recipesContent.appendChild(emptyIcon());
+      return;
     }
-
-    function createRecipeCard(text, key) {
-      const card = document.createElement("div");
-      card.className = "recipe-card";
-
-      const cleanText = String(text).replace(/\*\*/g, "").replace(/^#{1,3}\s*/gm, "").trim();
-      const lines = cleanText.split(/\r?\n/);
-      const firstLine = (lines.shift() || "").replace(/^\d+[.)]\s*/, "").trim();
-      const number = document.createElement("div");
-      number.className = "recipe-number";
-      number.textContent = String(Number(key) + 1);
-      const title = document.createElement("h4");
-      title.className = "recipe-title";
-      title.textContent = firstLine || "Danie";
-      const body = document.createElement("div");
-      body.className = "recipe-text";
-      body.textContent = lines.join("\n").trim();
-
-      const btn = document.createElement("button");
-      btn.className = "recipe-toggle";
-      btn.type = "button";
-
-      function updateUI() {
-        const done = !!recipeState[key];
-        if (done) {
-          card.classList.add("done");
-          btn.textContent = "✓ Zrobione";
-        } else {
-          card.classList.remove("done");
-          btn.textContent = "Oznacz jako zrobione";
-        }
-      }
-
-      btn.addEventListener("click", () => {
-        recipeState[key] = !recipeState[key];
-        updateUI();
-      });
-
+    splitRecipes(recipesText).forEach((part, idx) => {
+      recipesContent.appendChild(createRecipeCard(part, String(idx)));
+    });
+  }
+  function nutritionLegacyText(text) {
+    const swaps = [
+      [/\bServings\s*:/gi, "Porcje:"], [/\bIngredients\s*:/gi, "Składniki:"],
+      [/\bSteps\s*:/gi, "Kroki:"], [/\bpieces?\b/gi, "szt"],
+      [/\btablespoons?\b/gi, "łyżka"], [/\bteaspoons?\b/gi, "łyżeczka"],
+      [/\bcups?\b/gi, "szklanka"], [/\bslices?\b/gi, "plaster"],
+      [/\bcans?\b/gi, "puszka"], [/\bcloves?\b/gi, "ząbek"],
+      [/\bchicken breast\b/gi, "pierś z kurczaka"], [/\bground beef\b/gi, "wołowina mielona"],
+      [/\bcooked rice\b/gi, "ryż gotowany"], [/\bcooked pasta\b/gi, "makaron gotowany"],
+      [/\bchicken\b/gi, "kurczak"], [/\bbeef\b/gi, "wołowina"], [/\bpork\b/gi, "wieprzowina"],
+      [/\bham\b/gi, "szynka"], [/\bsausages?\b/gi, "kiełbasa"], [/\bbacon\b/gi, "boczek"],
+      [/\bsalmon\b/gi, "łosoś"], [/\btuna\b/gi, "tuńczyk"], [/\beggs?\b/gi, "jajka"],
+      [/\bmilk\b/gi, "mleko"], [/\bcheese\b/gi, "ser"], [/\byogh?urt\b/gi, "jogurt"],
+      [/\bcream\b/gi, "śmietana"], [/\bbutter\b/gi, "masło"], [/\boil\b/gi, "olej"],
+      [/\bpotatoes?\b/gi, "ziemniaki"], [/\brice\b/gi, "ryż"], [/\bpasta\b/gi, "makaron"],
+      [/\bbread\b/gi, "chleb"], [/\bbuns?\b/gi, "bułka"], [/\bflour\b/gi, "mąka"],
+      [/\boats\b/gi, "płatki owsiane"], [/\btomatoes?\b/gi, "pomidory"],
+      [/\bcucumbers?\b/gi, "ogórek"], [/\bonions?\b/gi, "cebula"], [/\bgarlic\b/gi, "czosnek"],
+      [/\bcarrots?\b/gi, "marchew"], [/\bpeppers?\b/gi, "papryka"], [/\bbroccoli\b/gi, "brokuły"],
+      [/\bspinach\b/gi, "szpinak"], [/\blettuce\b/gi, "sałata"], [/\bapples?\b/gi, "jabłko"],
+      [/\bbananas?\b/gi, "banan"], [/\bavocado\b/gi, "awokado"], [/\bbeans\b/gi, "fasola"],
+      [/\bchickpeas\b/gi, "ciecierzyca"], [/\blentils\b/gi, "soczewica"],
+      [/\bcorn\b/gi, "kukurydza"], [/\bpeas\b/gi, "groszek"], [/\bsugar\b/gi, "cukier"],
+      [/\bhoney\b/gi, "miód"], [/\bwalnuts?\b/gi, "orzechy włoskie"], [/\balmonds?\b/gi, "migdały"]
+    ];
+    return swaps.reduce((value, pair) => value.replace(pair[0], pair[1]), String(text || ""));
+  }
+  function englishNutritionBadge(badge) {
+    if (!badge) return null;
+    badge.textContent = badge.textContent
+      .replace(/^🥗\s*/, "")
+      .replace(/Wartości odżywcze \(szacunek\): ok\./g, "≈")
+      .replace(/białko/g, "protein")
+      .replace(/tłuszcz/g, "fat")
+      .replace(/węgle/g, "carbs")
+      .replace(/na całe danie; na porcję/g, "total; per serving")
+      .replace(/ok\./g, "≈")
+      .replace(/\(nie policzono:[^)]*\)/g, "")
+      .replace(/(\d),(\d)/g, "$1.$2")
+      .trim();
+    return badge;
+  }
+  function createRecipeCard(text, key) {
+    const card = document.createElement("article");
+    card.className = "recipe-card";
+    const cleanText = String(text).replace(/\*\*/g, "").replace(/^#{1,3}\s*/gm, "").trim();
+    const lines = cleanText.split(/\r?\n/);
+    const firstLine = (lines.shift() || "").replace(/^\d+[.)]\s*/, "").trim();
+    const top = document.createElement("div");
+    top.className = "recipe-top";
+    const number = document.createElement("div");
+    number.className = "recipe-number";
+    number.textContent = String(Number(key) + 1);
+    const title = document.createElement("h3");
+    title.className = "recipe-title";
+    title.textContent = firstLine || "Dish";
+    top.appendChild(number);
+    top.appendChild(title);
+    const body = document.createElement("div");
+    body.className = "recipe-text";
+    body.textContent = lines.join("\n").trim();
+    const btn = document.createElement("button");
+    btn.className = "recipe-toggle";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Done");
+    btn.innerHTML = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m10 25 9 9 19-21" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function updateUI() {
+      card.classList.toggle("done", !!recipeState[key]);
+      btn.setAttribute("aria-pressed", recipeState[key] ? "true" : "false");
+    }
+    btn.addEventListener("click", () => {
+      recipeState[key] = !recipeState[key];
       updateUI();
-
-      card.appendChild(number);
-      card.appendChild(title);
-      card.appendChild(body);
-      if (window.Snap2CookNutrition) {
-        const badge = window.Snap2CookNutrition.renderNutrition(text);
-        if (badge) {
-          const parts = badge.textContent.replace(/^🥗\s*/, "").split(/\s*[·|•]\s*/).filter(Boolean);
-          if (parts.length > 1) {
-            badge.textContent = "";
-            const chips = document.createElement("div");
-            chips.className = "nutrition-chips";
-            parts.forEach((part) => {
-              const chip = document.createElement("span");
-              chip.className = "nutrition-chip";
-              chip.textContent = part;
-              chips.appendChild(chip);
-            });
-            badge.appendChild(chips);
-          }
-          card.appendChild(badge);
+    });
+    updateUI();
+    card.appendChild(top);
+    card.appendChild(body);
+    if (window.Snap2CookNutrition) {
+      const badge = englishNutritionBadge(
+        window.Snap2CookNutrition.renderNutrition(nutritionLegacyText(text))
+      );
+      if (badge) {
+        const parts = badge.textContent.split(/\s*[·|•;]\s*/).filter(Boolean);
+        if (parts.length > 1) {
+          badge.textContent = "";
+          const chips = document.createElement("div");
+          chips.className = "nutrition-chips";
+          parts.forEach((part) => {
+            const chip = document.createElement("span");
+            chip.className = "nutrition-chip";
+            chip.textContent = part;
+            chips.appendChild(chip);
+          });
+          badge.appendChild(chips);
         }
+        card.appendChild(badge);
       }
-      card.appendChild(btn);
-      return card;
     }
-    updatePhotoCounter();
-  </script>
+    card.appendChild(btn);
+    return card;
+  }
+
+  // Keep the existing ad behaviour, with English placeholder copy.
+  function translateAdCopy(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("[data-ad-slot]").forEach((slot) => {
+      if (/Reklama|Miejsce/.test(slot.textContent)) slot.textContent = "Ad";
+      if (slot.getAttribute("aria-label") !== "Ad") slot.setAttribute("aria-label", "Ad");
+    });
+    root.querySelectorAll(".ad-interstitial-overlay").forEach((overlay) => {
+      if (overlay.getAttribute("aria-label") !== "Ad") overlay.setAttribute("aria-label", "Ad");
+      overlay.querySelectorAll("p").forEach((p) => {
+        if (/Reklama|Snap2Cook jest/.test(p.textContent)) p.textContent = "Ad";
+      });
+      overlay.querySelectorAll("button").forEach((btn) => {
+        if (/Zamknij/.test(btn.textContent)) btn.textContent = "Close";
+      });
+    });
+  }
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => translateAdCopy(document)).observe(document.body, {
+      childList: true, subtree: true, characterData: true
+    });
+  }
+  document.addEventListener("DOMContentLoaded", () => translateAdCopy(document));
+
+  renderPreview();
+  updateManualBadge();
+</script>
 </body>
 </html>
