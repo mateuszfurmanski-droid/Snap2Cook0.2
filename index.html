@@ -6,204 +6,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <style>
-    :root{
-      --bg:#fff8ec; --surface:#ffffff; --surface-2:#fff3df; --ink:#1d241f;
-      --muted:#68736b; --line:#eadfce; --green:#176b4d; --green-2:#0f5139;
-      --lime:#d9f99d; --orange:#ff7a1a; --orange-2:#f45d0c; --red:#d92d20;
-      --shadow:0 18px 45px rgba(84,55,15,.12); --radius:24px;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{
-      margin:0; color:var(--ink);
-      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      background:
-        radial-gradient(circle at 8% -5%,rgba(255,176,66,.35),transparent 34rem),
-        radial-gradient(circle at 100% 8%,rgba(74,222,128,.24),transparent 30rem),
-        var(--bg);
-      min-height:100vh;
-    }
-    .app{width:min(100%,820px);margin:0 auto;padding:18px 14px 44px}
-    .hero{
-      position:relative;overflow:hidden;border-radius:32px;padding:28px 22px 24px;
-      color:#fff;background:linear-gradient(145deg,#123f2e 0%,#176b4d 58%,#2f9e63 100%);
-      box-shadow:var(--shadow);margin-bottom:16px;
-    }
-    .hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;
-      right:-92px;top:-112px;background:rgba(217,249,157,.22);box-shadow:0 0 0 34px rgba(255,255,255,.06)}
-    .eyebrow{position:relative;z-index:1;display:inline-flex;gap:8px;align-items:center;
-      padding:7px 11px;border:1px solid rgba(255,255,255,.28);border-radius:999px;
-      background:rgba(255,255,255,.12);font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-    .hero h1{position:relative;z-index:1;margin:16px 0 8px;font-size:clamp(2.35rem,11vw,4.4rem);
-      line-height:.95;letter-spacing:-.055em}
-    .hero h1 span{color:var(--lime)}
-    .hero p{position:relative;z-index:1;max-width:620px;margin:0;color:rgba(255,255,255,.86);
-      font-size:1.02rem;line-height:1.55}
-    .hero-pills{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-    .hero-pills span{padding:8px 11px;border-radius:999px;background:#fff;color:var(--green-2);
-      font-size:.82rem;font-weight:800}
-    .card{background:rgba(255,255,255,.94);border:1px solid rgba(234,223,206,.9);
-      border-radius:var(--radius);padding:20px;margin:0 0 16px;box-shadow:0 10px 30px rgba(84,55,15,.08)}
-    .step-head{display:flex;gap:13px;align-items:flex-start;margin-bottom:14px}
-    .step-number{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;border-radius:13px;
-      background:var(--green);color:#fff;font-weight:900;box-shadow:0 8px 18px rgba(23,107,77,.25)}
-    .step-head h2{margin:1px 0 3px;font-size:1.22rem;letter-spacing:-.02em}
-    .step-head p,.hint{margin:0;color:var(--muted);line-height:1.5;font-size:.93rem}
-    label{display:block;font-size:.92rem;font-weight:750;margin-bottom:7px;color:#344139}
-    input[type="text"],input[type="password"],input[type="file"],textarea{
-      width:100%;padding:14px 15px;border-radius:16px;border:1.5px solid var(--line);
-      background:#fffdf8;color:var(--ink);font:inherit;font-size:1rem;outline:none;
-      transition:border-color .15s,box-shadow .15s}
-    textarea{min-height:118px;resize:vertical;line-height:1.5}
-    input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(23,107,77,.13)}
-    small{display:block;margin-top:8px;color:var(--muted);line-height:1.45}
-    button{border:0;border-radius:999px;padding:14px 20px;font:inherit;font-weight:850;cursor:pointer;
-      transition:transform .12s,filter .12s,opacity .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-    button:active{transform:scale(.98)}
-    button:disabled{opacity:.48;cursor:not-allowed;transform:none}
-    .picker-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:16px 0 12px}
-    .picker-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-      min-height:82px;padding:15px 12px;border-radius:20px;color:#fff;text-align:center;cursor:pointer;
-      font-weight:900;margin:0;box-shadow:0 12px 24px rgba(23,107,77,.18)}
-    .picker-btn small{margin:0;color:rgba(255,255,255,.82);font-size:.78rem;font-weight:650}
-    .picker-btn.gallery{background:linear-gradient(145deg,#1c7a56,#0f5139)}
-    .picker-btn.camera{background:linear-gradient(145deg,#ff8a2a,#f45d0c);box-shadow:0 12px 24px rgba(244,93,12,.22)}
-    .photo-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:12px;
-      padding:12px 14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
-    .photo-count{font-weight:900;color:var(--green-2);white-space:nowrap}
-    .photo-limit{color:var(--muted);font-size:.88rem;text-align:right}
-    .progress{height:8px;border-radius:999px;background:#eadfce;overflow:hidden;margin-top:9px}
-    .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--green),#65c466);border-radius:inherit;transition:width .2s}
-    .manual-examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-    .manual-examples span{padding:6px 9px;border-radius:999px;background:#eef8f1;color:var(--green-2);font-size:.8rem;font-weight:750}
-    .action-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:16px}
-    #analyzeBtn{min-height:58px;background:linear-gradient(145deg,var(--orange),var(--orange-2));color:#fff;
-      font-size:1.05rem;box-shadow:0 14px 28px rgba(244,93,12,.28)}
-    .btn-secondary{background:#edf1ee;color:#344139}
-    .visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-    .status{min-height:24px;font-size:.92rem;margin-top:12px;color:var(--muted);line-height:1.45}
-    .status.error{color:var(--red);font-weight:750}
-    .counter{font-size:.84rem;color:var(--muted);margin-top:3px}
-    .preview-multi{margin-top:14px;border-radius:18px;border:1.5px dashed #d8cbb7;padding:10px;display:none;
-      flex-wrap:wrap;gap:9px;background:#fffdf8}
-    .preview-thumb{position:relative;width:86px;height:86px;overflow:hidden;border-radius:15px;border:1px solid var(--line);background:#eee}
-    .preview-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-    .preview-remove{position:absolute;top:5px;right:5px;width:30px;height:30px;min-height:30px;padding:0;margin:0;
-      border-radius:50%;background:rgba(20,25,22,.82);color:#fff;font-size:1.05rem;line-height:1}
-    .results-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:13px}
-    .result-box{background:#fffdf8;border-radius:19px;padding:16px;border:1px solid var(--line);min-height:150px;
-      font-size:.95rem;line-height:1.55;white-space:pre-wrap}
-    .result-box h3{margin:0 0 11px;font-size:1rem;color:var(--green-2)}
-    .result-box ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-    .result-box li{position:relative;padding:9px 11px 9px 30px;border-radius:12px;background:#f2f8f3}
-    .result-box li:before{content:"✓";position:absolute;left:10px;color:var(--green);font-weight:900}
-    .empty-state{height:100%;min-height:104px;display:grid;place-items:center;text-align:center;color:var(--muted);
-      border:1.5px dashed #ddd0bc;border-radius:15px;padding:18px;background:#fff}
-    .empty-state strong{display:block;color:#526057;margin-bottom:4px}
-    .recipe-card{margin-bottom:12px;padding:16px;border-radius:17px;border:1px solid var(--line);background:#fff;
-      box-shadow:0 7px 20px rgba(84,55,15,.06);white-space:normal}
-    .recipe-card.done{border-color:#86c99b;background:#f0fbf3}
-    .recipe-text{font-size:.93rem;line-height:1.58;white-space:pre-wrap}
-    .recipe-toggle{margin-top:12px;padding:9px 14px;font-size:.86rem;background:#e8f5ec;color:var(--green-2)}
-    .nutrition-badge{margin-top:12px;padding:11px 12px;border-radius:14px;background:#eaf7ee;
-      border:1px solid #bfe3ca;color:#175c3d;font-size:.88rem;line-height:1.5}
-    .ad-slot{margin:0 0 16px;padding:16px 10px;border:1.5px dashed #d8cbb7;border-radius:20px;
-      background:rgba(255,255,255,.62);color:#8a8174;text-align:center;font-size:.84rem}
-    details.debug-details summary,details.api-details summary{cursor:pointer;color:var(--muted);font-weight:800}
-    .debug-area{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;max-height:220px;overflow:auto;
-      background:#17201b;color:#d9f99d;border-radius:14px;padding:12px;white-space:pre-wrap;margin-top:12px}
-    .ad-interstitial-overlay{position:fixed;inset:0;background:rgba(18,25,21,.86);display:flex;align-items:center;
-      justify-content:center;z-index:1000;padding:16px}
-    .ad-interstitial-box{background:#fff;border-radius:24px;padding:26px;max-width:420px;text-align:center;box-shadow:var(--shadow)}
-    .ad-interstitial-note{color:var(--muted);font-size:.88rem}
-    @media(max-width:640px){
-      .app{padding:10px 10px 34px}.hero{border-radius:26px;padding:24px 19px 21px}.card{padding:17px;border-radius:21px}
-      .picker-row{grid-template-columns:1fr 1fr;gap:9px}.picker-btn{min-height:78px;padding:13px 8px}
-      .results-grid{grid-template-columns:1fr}.action-row{grid-template-columns:1fr}.btn-secondary{width:100%}
-      .photo-meta{align-items:flex-start;flex-direction:column;gap:3px}.photo-limit{text-align:left}
-      .preview-thumb{width:calc(33.333% - 6px);height:auto;aspect-ratio:1}
-    }
-  </style>
+:root{--bg:#faf7f1;--card:#fff;--ink:#20241f;--muted:#687068;--line:#e4ddd2;--green:#176b4d;--orange:#e85d0c;--red:#c62828}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.55}
+.app{width:min(100%,720px);margin:0 auto;padding:28px 16px 48px}
+header{margin:8px 2px 24px}header h1{font-size:2.4rem;line-height:1.05;margin:0 0 10px;letter-spacing:-.03em}header p{margin:0;color:var(--muted);font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:0 0 18px}
+h2{font-size:1.35rem;margin:0 0 8px}.hint{color:var(--muted);margin:0 0 18px}
+.picker-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.picker-btn{display:flex;align-items:center;justify-content:center;min-height:64px;padding:14px;border-radius:16px;color:#fff;font-weight:800;text-align:center;cursor:pointer}
+.picker-btn.gallery{background:var(--green)}.picker-btn.camera{background:var(--orange)}
+.photo-count{font-weight:800;margin:14px 0 4px}.progress{height:6px;background:#eee5d8;border-radius:99px;overflow:hidden}.progress-bar{height:100%;width:0;background:var(--green)}
+label{display:block;font-weight:750;margin:24px 0 8px}textarea,input{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}textarea{min-height:128px;resize:vertical}
+button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:15px 18px;cursor:pointer}#analyzeBtn{width:100%;min-height:62px;background:var(--green);color:#fff;font-size:1.1rem;margin-top:18px}#analyzeBtn:disabled{opacity:.5}.btn-secondary{background:transparent;color:var(--muted);width:100%;margin-top:6px}
+.status{min-height:28px;margin-top:12px;color:var(--muted)}.status.error{color:var(--red);font-weight:750}.counter{color:var(--muted);font-size:.9rem}
+.visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.preview-multi{display:none;flex-wrap:wrap;gap:8px;margin-top:14px}.preview-thumb{position:relative;width:calc(33.333% - 6px);aspect-ratio:1;overflow:hidden;border-radius:12px;background:#eee}.preview-thumb img{width:100%;height:100%;object-fit:cover;display:block}.preview-remove{position:absolute;top:5px;right:5px;width:32px;height:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.78);color:#fff}
+.result-box{padding:18px 0;border-top:1px solid var(--line);white-space:pre-wrap}.result-box:first-of-type{border-top:0}.result-box h3{margin:0 0 12px;font-size:1.1rem}.result-box ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.result-box li{background:#f3f7f3;border-radius:10px;padding:10px 12px}
+.empty-state{color:var(--muted);padding:8px 0}.empty-state strong{display:block;color:var(--ink)}
+.recipe-card{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;white-space:normal}.recipe-card.done{background:#eef8f1}.recipe-text{white-space:pre-wrap}.recipe-toggle{background:#e8f5ec;color:var(--green);margin-top:14px}.nutrition-badge{background:#eef8f1;border-radius:12px;padding:12px;margin-top:14px}
+.ad-slot{margin:0 0 18px;color:#999;text-align:center;font-size:.85rem}details{color:var(--muted)}summary{cursor:pointer;font-weight:750;padding:8px 0}.debug-area{font-family:ui-monospace,monospace;font-size:.8rem;max-height:200px;overflow:auto;background:#20241f;color:#d9f99d;border-radius:12px;padding:12px;white-space:pre-wrap}
+.ad-interstitial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}.ad-interstitial-box{background:#fff;border-radius:20px;padding:24px;max-width:420px;text-align:center}
+@media(max-width:520px){.app{padding:20px 12px 40px}.card{padding:18px}.picker-row{grid-template-columns:1fr}.picker-btn{min-height:60px}header h1{font-size:2.1rem}}
+</style>
 </head>
 <body>
-  <main class="app">
-    <header class="hero">
-      <div class="eyebrow">Snap2Cook · darmowa z reklamami</div>
-      <h1>Co dziś <span>gotujemy?</span></h1>
-      <p>Dodaj zdjęcia lodówki albo wpisz składniki ręcznie. AI połączy wszystko w jedną listę i zaproponuje 3 przepisy z wartościami odżywczymi.</p>
-      <div class="hero-pills"><span>Do 15 zdjęć</span><span>Składniki ręcznie</span><span>3 przepisy</span></div>
-    </header>
-
-    <div class="ad-slot" data-ad-slot="banner-top"></div>
-
-    <section class="card">
-      <details class="api-details">
-        <summary>Połączenie z AI (ustawienia testowe)</summary>
-        <div style="margin-top:14px">
-          <label for="apiKey">OpenAI API key (tylko do testów, gdy brak proxy)</label>
-          <input type="password" id="apiKey" placeholder="wklej swój API key" autocomplete="off" autocapitalize="none" spellcheck="false" />
-          <small>Gdy skonfigurowane jest proxy (config.js), klucz jest na serwerze i to pole może zostać puste.</small>
-        </div>
-      </details>
-    </section>
-
-    <section class="card" aria-labelledby="photosTitle">
-      <div class="step-head">
-        <div class="step-number">1</div>
-        <div><h2 id="photosTitle">Dodaj zdjęcia</h2><p>Lodówka, szafki, zamrażarka albo blat. Zdjęcia analizujemy razem.</p></div>
-      </div>
-      <div class="picker-row">
-        <label class="picker-btn gallery" for="imageInput">Wybierz z galerii<small>możesz zaznaczyć kilka</small></label>
-        <label class="picker-btn camera" for="cameraInput">Zrób zdjęcie<small>aparat telefonu</small></label>
-      </div>
-      <input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple aria-label="Wybierz zdjęcia z galerii" />
-      <input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Zrób zdjęcie aparatem" />
-      <div class="photo-meta">
-        <div class="photo-count" id="photoCounter">0 / 15 zdjęć</div>
-        <div class="photo-limit">Limit: maksymalnie 15 zdjęć, każde do 25 MB</div>
-      </div>
-      <div class="progress" aria-hidden="true"><div class="progress-bar" id="photoProgress"></div></div>
-      <div class="preview-multi" id="imagePreview"></div>
-    </section>
-
-    <section class="card" aria-labelledby="manualTitle">
-      <div class="step-head">
-        <div class="step-number">2</div>
-        <div><h2 id="manualTitle">Dopisz składniki ręcznie</h2><p>To, czego nie ma na zdjęciach. Możesz też użyć samej listy, bez zdjęć.</p></div>
-      </div>
-      <label for="manualIngredients">Składniki, jeden w linii albo po przecinku</label>
-      <textarea id="manualIngredients" maxlength="2000" placeholder="np.&#10;2 jajka&#10;ser żółty 100 g&#10;pół cebuli&#10;mleko 300 ml"></textarea>
-      <div class="manual-examples"><span>ilość opcjonalna</span><span>maks. 50 składników</span><span>uwzględnimy je w przepisach</span></div>
-      <div class="action-row">
-        <button type="button" id="analyzeBtn">Znajdź przepisy</button>
-        <button type="button" id="clearBtn" class="btn-secondary">Wyczyść wszystko</button>
-      </div>
-      <div id="status" class="status" aria-live="polite"></div>
-      <div id="usageCounter" class="counter"></div>
-    </section>
-
-    <section class="card" aria-labelledby="resultsTitle">
-      <div class="step-head">
-        <div class="step-number">3</div>
-        <div><h2 id="resultsTitle">Twoje przepisy</h2><p>Produkty ze zdjęć i ręcznej listy połączymy w jednym miejscu.</p></div>
-      </div>
-      <div class="results-grid">
-        <div class="result-box"><h3>Produkty</h3><div id="productsContent"><div class="empty-state"><div><strong>Jeszcze pusto</strong>Dodaj zdjęcia lub składniki powyżej.</div></div></div></div>
-        <div class="result-box"><h3>Propozycje dań</h3><div id="recipesContent"><div class="empty-state"><div><strong>Przepisy pojawią się tutaj</strong>Po analizie dostaniesz 3 propozycje.</div></div></div></div>
-      </div>
-    </section>
-
-    <div class="ad-slot" data-ad-slot="banner-bottom"></div>
-
-    <section class="card">
-      <details class="debug-details">
-        <summary>Debug: surowa odpowiedź z AI</summary>
-        <div id="debug" class="debug-area"></div>
-      </details>
-    </section>
-  </main>
-
-  <script src="config.js"></script>
+<main class="app">
+<header><h1>Snap2Cook</h1><p>Dodaj zdjęcia albo wpisz składniki. Dostaniesz 3 proste przepisy.</p></header>
+<div class="ad-slot" data-ad-slot="banner-top"></div>
+<section class="card">
+<h2>Co masz w kuchni?</h2>
+<div class="picker-row">
+<label class="picker-btn gallery" for="imageInput">Wybierz zdjęcia</label>
+<label class="picker-btn camera" for="cameraInput">Zrób zdjęcie</label>
+</div>
+<input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple aria-label="Wybierz zdjęcia z galerii">
+<input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Zrób zdjęcie aparatem">
+<div class="photo-count" id="photoCounter">0 / 15 zdjęć</div>
+<div class="progress" aria-hidden="true"><div class="progress-bar" id="photoProgress"></div></div>
+<div class="preview-multi" id="imagePreview"></div>
+<label for="manualIngredients">Dopisz składniki ręcznie</label>
+<textarea id="manualIngredients" maxlength="2000" placeholder="Np. 2 jajka, ser 100 g, mleko"></textarea>
+<button type="button" id="analyzeBtn">Znajdź przepisy</button>
+<button type="button" id="clearBtn" class="btn-secondary">Wyczyść</button>
+<div id="status" class="status" aria-live="polite"></div>
+<div id="usageCounter" class="counter"></div>
+</section>
+<section class="card">
+<h2>Wynik</h2>
+<div class="result-box"><h3>Produkty</h3><div id="productsContent"><div class="empty-state"><strong>Jeszcze pusto</strong>Dodaj zdjęcia lub składniki powyżej.</div></div></div>
+<div class="result-box"><h3>Przepisy</h3><div id="recipesContent"><div class="empty-state"><strong>Przepisy pojawią się tutaj</strong></div></div></div>
+</section>
+<div class="ad-slot" data-ad-slot="banner-bottom"></div>
+<details><summary>Ustawienia techniczne</summary>
+<label for="apiKey">OpenAI API key (tylko testy)</label>
+<input type="password" id="apiKey" placeholder="wklej swój API key" autocomplete="off" autocapitalize="none" spellcheck="false">
+<details><summary>Debug</summary><div id="debug" class="debug-area"></div></details>
+</details>
+</main>
+<script src="config.js"></script>
   <script src="nutrition.js"></script>
   <script src="ads.js"></script>
   <script>
