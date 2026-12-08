@@ -33,13 +33,24 @@
     .topbar{height:48px;display:flex;align-items:center;gap:10px}
     .logo{width:44px;height:44px;border-radius:15px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;flex:0 0 auto}
     .logo svg{width:34px;height:34px}
-    h1{font-size:1.55rem;line-height:1;margin:0;letter-spacing:-.04em;flex:1}
+    h1{font-size:clamp(1.15rem,6vw,1.55rem);line-height:1;margin:0;letter-spacing:-.04em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .icon-btn{
       width:44px;height:44px;border:1px solid var(--line);border-radius:15px;
       background:rgba(255,253,248,.92);color:var(--ink);display:grid;place-items:center;padding:0
     }
     .icon-btn svg{width:24px;height:24px}
     .icon-btn:active{transform:scale(.96)}
+    .language-picker{
+      height:44px;min-width:62px;border:1px solid var(--line);border-radius:15px;
+      background:rgba(255,253,248,.92);color:var(--ink);display:flex;align-items:center;
+      justify-content:center;gap:3px;padding:0 6px;flex:0 0 auto
+    }
+    .language-picker:focus-within{outline:3px solid #f4b942;outline-offset:2px}
+    .language-picker svg{width:21px;height:21px;flex:0 0 auto}
+    #languageSelect{
+      appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--ink);
+      font-weight:900;padding:0;cursor:pointer;outline:none
+    }
     .ad-slot{
       height:28px;min-height:28px;border:1px dashed #d8c9ae;border-radius:12px;
       display:grid;place-items:center;color:#9a9589;font-size:.72rem;overflow:hidden
@@ -191,6 +202,11 @@
     .ad-interstitial-close{
       border:0;border-radius:999px;background:var(--green);color:#fff;padding:12px 22px;font-weight:850
     }
+    @media(max-width:380px){
+      .topbar{gap:6px}.logo,.icon-btn{width:40px;height:40px}
+      .language-picker{height:40px;min-width:58px;padding:0 5px}
+      .language-picker svg{width:19px;height:19px}
+    }
     @media(max-height:560px){
       .app{gap:7px;padding-top:7px;padding-bottom:8px}
       .topbar{height:42px}.logo,.icon-btn{width:40px;height:40px}
@@ -207,60 +223,70 @@
       <svg viewBox="0 0 96 96" fill="none"><path d="M18 42h60l-6 34H24L18 42Z" fill="#176b4d"/><path d="M14 42c8-16 22-24 34-24s26 8 34 24" stroke="#e85d0c" stroke-width="7" stroke-linecap="round"/><circle cx="35" cy="31" r="9" fill="#f4b942"/><circle cx="55" cy="25" r="11" fill="#d94f04"/><path d="M31 58h34M34 68h28" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
     </div>
     <h1>Snap2Cook</h1>
-    <button class="icon-btn" id="clearBtn" type="button" aria-label="Clear" title="Clear">
+    <label class="language-picker" id="languagePicker" title="Language">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="3.5"/><path d="M6 24h36M24 6c6 6 6 30 0 36M24 6c-6 6-6 30 0 36" stroke="currentColor" stroke-width="3.5"/></svg>
+      <select id="languageSelect" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="pl">PL</option>
+        <option value="de">DE</option>
+        <option value="es">ES</option>
+        <option value="fr">FR</option>
+      </select>
+    </label>
+    <button class="icon-btn" id="clearBtn" type="button" data-i18n-aria="clear" data-i18n-title="clear" aria-label="Clear" title="Clear">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M13 15h22M19 15V9h10v6M16 15l2 25h12l2-25" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21v13M27 21v13" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
     </button>
-    <button class="icon-btn" id="settingsOpen" type="button" aria-label="Settings" title="Settings">
+    <button class="icon-btn" id="settingsOpen" type="button" data-i18n-aria="settings" data-i18n-title="settings" aria-label="Settings" title="Settings">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 15a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" stroke="currentColor" stroke-width="3.5"/><path d="M24 5v7M24 36v7M5 24h7M36 24h7M11 11l5 5M32 32l5 5M37 11l-5 5M16 32l-5 5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
     </button>
   </header>
 
-  <div class="ad-slot" data-ad-slot="banner-top" aria-label="Ad"></div>
+  <div class="ad-slot" data-ad-slot="banner-top" data-i18n-aria="ad" aria-label="Ad"></div>
 
-  <section class="picker-row" id="pickerRow" aria-label="Add photos">
-    <label class="picker-btn camera" for="cameraInput" tabindex="0" role="button" aria-label="Camera" title="Camera">
+  <section class="picker-row" id="pickerRow" data-i18n-aria="addPhotos" aria-label="Add photos">
+    <label class="picker-btn camera" for="cameraInput" tabindex="0" role="button" data-i18n-aria="camera" data-i18n-title="camera" aria-label="Camera" title="Camera">
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M15 33h13l7-11h26l7 11h13a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8V41a8 8 0 0 1 8-8Z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="5"/><circle cx="48" cy="58" r="17" stroke="#fff" stroke-width="6"/><circle cx="48" cy="58" r="6" fill="#fff"/></svg>
     </label>
-    <label class="picker-btn gallery" for="imageInput" tabindex="0" role="button" aria-label="Upload photos" title="Upload photos">
+    <label class="picker-btn gallery" for="imageInput" tabindex="0" role="button" data-i18n-aria="uploadPhotos" data-i18n-title="uploadPhotos" aria-label="Upload photos" title="Upload photos">
       <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="10" y="13" width="76" height="70" rx="13" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="5"/><circle cx="32" cy="34" r="8" fill="#ffd166"/><path d="M16 75 39 52l14 13 10-9 17 19" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 8v24M36 20l12-12 12 12" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </label>
   </section>
-  <input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Camera">
-  <input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple aria-label="Upload photos">
+  <input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" data-i18n-aria="camera" aria-label="Camera">
+  <input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple data-i18n-aria="uploadPhotos" aria-label="Upload photos">
 
   <div class="middle-row">
-    <button class="manual-open" id="manualOpen" type="button" aria-label="Add ingredients" title="Add ingredients">
+    <button class="manual-open" id="manualOpen" type="button" data-i18n-aria="addIngredients" data-i18n-title="addIngredients" aria-label="Add ingredients" title="Add ingredients">
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="13" y="7" width="38" height="50" rx="8" fill="#fff" stroke="#e85d0c" stroke-width="4"/><path d="M23 22h18M23 33h18M23 44h11" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/></svg>
       <span class="plus" aria-hidden="true">+</span>
       <span class="badge" id="manualBadge">0</span>
     </button>
-    <div class="photo-counter" aria-label="Photos">
+    <div class="photo-counter" data-i18n-aria="photos" aria-label="Photos">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="7" stroke="#176b4d" stroke-width="3.5"/><circle cx="17" cy="19" r="4" fill="#f4b942"/><path d="m10 35 10-10 7 7 5-5 6 8" stroke="#176b4d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span id="photoCounter">0/15</span>
     </div>
   </div>
 
-  <div class="thumb-strip" id="imagePreview" aria-label="Selected photos"></div>
+  <div class="thumb-strip" id="imagePreview" data-i18n-aria="selectedPhotos" aria-label="Selected photos"></div>
 
-  <button type="button" id="analyzeBtn" aria-label="Cook">
+  <button type="button" id="analyzeBtn" data-i18n-aria="cook" aria-label="Cook">
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 34a12 12 0 1 1 7-21 15 15 0 0 1 14 0 12 12 0 1 1 7 21v9H18v-9Z" fill="#fff"/><path d="M18 47h28v9H18v-9Z" fill="#ffd166"/></svg>
-    <span>Cook</span>
+    <span data-i18n="cook">Cook</span>
   </button>
   <div id="status" class="status" aria-live="polite"></div>
 </main>
 
 <section class="sheet" id="manualSheet" aria-hidden="true">
-  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Ingredients">
+  <div class="sheet-panel" role="dialog" aria-modal="true" data-i18n-aria="ingredients" aria-label="Ingredients">
     <div class="sheet-head">
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="13" y="7" width="38" height="50" rx="8" fill="#fff" stroke="#e85d0c" stroke-width="4"/><path d="M23 22h18M23 33h18M23 44h11" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/></svg>
-      <span class="sheet-title">Ingredients</span>
+      <span class="sheet-title" data-i18n="ingredients">Ingredients</span>
       <span class="spacer"></span>
-      <button class="icon-btn sheet-close" type="button" data-close="manualSheet" aria-label="Close">
+      <button class="icon-btn sheet-close" type="button" data-close="manualSheet" data-i18n-aria="close" aria-label="Close">
         <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m14 14 20 20M34 14 14 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
       </button>
     </div>
-    <textarea id="manualIngredients" maxlength="2000" placeholder="2 eggs, cheese 100 g, milk…" aria-label="Ingredients"></textarea>
-    <div class="quick-chips" aria-label="Quick ingredients">
+    <textarea id="manualIngredients" maxlength="2000" data-i18n-placeholder="manualPlaceholder" data-i18n-aria="ingredients" placeholder="2 eggs, cheese 100 g, milk…" aria-label="Ingredients"></textarea>
+    <div class="quick-chips" data-i18n-aria="quickIngredients" aria-label="Quick ingredients">
       <button type="button" class="quick-chip" data-ingredient="eggs" aria-label="Eggs" title="Eggs">🥚</button>
       <button type="button" class="quick-chip" data-ingredient="milk" aria-label="Milk" title="Milk">🥛</button>
       <button type="button" class="quick-chip" data-ingredient="cheese" aria-label="Cheese" title="Cheese">🧀</button>
@@ -268,50 +294,50 @@
       <button type="button" class="quick-chip" data-ingredient="tomatoes" aria-label="Tomatoes" title="Tomatoes">🍅</button>
       <button type="button" class="quick-chip" data-ingredient="chicken" aria-label="Chicken" title="Chicken">🍗</button>
     </div>
-    <button class="done-btn sheet-close" type="button" data-close="manualSheet" aria-label="Done">
+    <button class="done-btn sheet-close" type="button" data-close="manualSheet" data-i18n-aria="done" aria-label="Done">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m10 25 9 9 19-21" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </div>
 </section>
 
 <section class="sheet results-sheet" id="resultsSheet" aria-hidden="true">
-  <div class="sheet-panel results-panel" role="dialog" aria-modal="true" aria-label="Recipes">
+  <div class="sheet-panel results-panel" role="dialog" aria-modal="true" data-i18n-aria="recipes" aria-label="Recipes">
     <div class="sheet-head">
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 34a12 12 0 1 1 7-21 15 15 0 0 1 14 0 12 12 0 1 1 7 21v9H18v-9Z" fill="#176b4d"/><path d="M18 47h28v9H18v-9Z" fill="#f4b942"/></svg>
-      <span class="sheet-title">Recipes</span>
+      <span class="sheet-title" data-i18n="recipes">Recipes</span>
       <span class="spacer"></span>
-      <button class="icon-btn sheet-close" type="button" data-close="resultsSheet" aria-label="Close">
+      <button class="icon-btn sheet-close" type="button" data-close="resultsSheet" data-i18n-aria="close" aria-label="Close">
         <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m14 14 20 20M34 14 14 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
       </button>
     </div>
     <div class="result-head">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 16h28l-3 25H13L10 16Z" fill="#176b4d"/><path d="M17 16a7 7 0 0 1 14 0" stroke="#e85d0c" stroke-width="4" stroke-linecap="round"/></svg>
-      <strong>Food</strong>
+      <strong data-i18n="food">Food</strong>
     </div>
     <div id="productsContent"></div>
     <div class="result-head">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 10c7-3 13-2 14 2v26c-1-4-7-5-14-2V10Z" fill="#e85d0c"/><path d="M38 10c-7-3-13-2-14 2v26c1-4 7-5 14-2V10Z" fill="#f4b942"/></svg>
-      <strong>Recipes</strong>
+      <strong data-i18n="recipes">Recipes</strong>
     </div>
     <div id="recipesContent"></div>
-    <div class="ad-slot" data-ad-slot="banner-bottom" aria-label="Ad"></div>
+    <div class="ad-slot" data-ad-slot="banner-bottom" data-i18n-aria="ad" aria-label="Ad"></div>
   </div>
 </section>
 
 <section class="sheet" id="settingsSheet" aria-hidden="true">
-  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="sheet-panel" role="dialog" aria-modal="true" data-i18n-aria="settings" aria-label="Settings">
     <div class="sheet-head">
-      <span class="sheet-title">Settings</span>
+      <span class="sheet-title" data-i18n="settings">Settings</span>
       <span class="spacer"></span>
-      <button class="icon-btn sheet-close" type="button" data-close="settingsSheet" aria-label="Close">
+      <button class="icon-btn sheet-close" type="button" data-close="settingsSheet" data-i18n-aria="close" aria-label="Close">
         <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m14 14 20 20M34 14 14 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
       </button>
     </div>
-    <label class="settings-label" for="apiKey">OpenAI API key</label>
-    <input type="password" id="apiKey" placeholder="API key" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label class="settings-label" for="apiKey" data-i18n="apiKey">OpenAI API key</label>
+    <input type="password" id="apiKey" data-i18n-placeholder="apiKeyPlaceholder" placeholder="API key" autocomplete="off" autocapitalize="none" spellcheck="false">
     <div id="usageCounter" class="counter"></div>
     <details>
-      <summary>Debug</summary>
+      <summary data-i18n="debug">Debug</summary>
       <div id="debug" class="debug-area"></div>
     </details>
   </div>
@@ -341,6 +367,256 @@
   const productsContent = document.getElementById("productsContent");
   const recipesContent = document.getElementById("recipesContent");
   const debugEl = document.getElementById("debug");
+  const languageSelect = document.getElementById("languageSelect");
+  const languagePicker = document.getElementById("languagePicker");
+  const SUPPORTED_LANGUAGES = ["en", "pl", "de", "es", "fr"];
+  const LOCALES = { en: "en-GB", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR" };
+  const HEADINGS = {
+    en: { products: "Products", recipes: "Recipes", description: "Description", servings: "Servings", ingredients: "Ingredients", steps: "Steps" },
+    pl: { products: "Produkty", recipes: "Przepisy", description: "Opis", servings: "Porcje", ingredients: "Składniki", steps: "Kroki" },
+    de: { products: "Produkte", recipes: "Rezepte", description: "Beschreibung", servings: "Portionen", ingredients: "Zutaten", steps: "Schritte" },
+    es: { products: "Productos", recipes: "Recetas", description: "Descripción", servings: "Porciones", ingredients: "Ingredientes", steps: "Pasos" },
+    fr: { products: "Produits", recipes: "Recettes", description: "Description", servings: "Portions", ingredients: "Ingrédients", steps: "Étapes" }
+  };
+  const TRANSLATIONS = {
+    en: {
+      language: "Language", clear: "Clear", settings: "Settings", ad: "Ad", addPhotos: "Add photos",
+      camera: "Camera", uploadPhotos: "Upload photos", addIngredients: "Add ingredients", photos: "Photos",
+      selectedPhotos: "Selected photos", cook: "Cook", ingredients: "Ingredients", close: "Close",
+      manualPlaceholder: "2 eggs, cheese 100 g, milk…", quickIngredients: "Quick ingredients", done: "Done",
+      recipes: "Recipes", food: "Food", apiKey: "OpenAI API key", apiKeyPlaceholder: "API key", debug: "Debug",
+      analyses: "Analyses: {count}", loading: "Loading", photo: "Photo {number}", removePhoto: "Remove photo {number}",
+      notPhoto: "Not a photo", photoTooLarge: "Photo over 25 MB", maxPhotos: "15 max",
+      couldNotReadPhoto: "Could not read photo.", couldNotOpenPhoto: "Could not open photo. Use JPG or PNG.",
+      couldNotPreparePhoto: "Could not prepare photo.", addPhotoOrIngredient: "Add a photo or ingredient",
+      addApiKey: "Add API key", emptyAi: "Empty AI response. Try again.", timedOut: "Timed out. Try again.",
+      noConnection: "No connection. Try again.", serverError: "Server error {status}.",
+      invalidApiKey: "Invalid API key.", apiLimit: "API limit or no credit.",
+      aiRejected: "AI rejected the request", aiError: "AI error {status}", added: "added", dish: "Dish",
+      protein: "protein", fat: "fat", carbs: "carbs", total: "total", perServing: "per serving ({count})",
+      adFull: "Full-screen ad (test)", adNote: "Snap2Cook is free thanks to ads.",
+      quick_eggs: "eggs", quick_milk: "milk", quick_cheese: "cheese", quick_bread: "bread",
+      quick_tomatoes: "tomatoes", quick_chicken: "chicken"
+    },
+    pl: {
+      language: "Język", clear: "Wyczyść", settings: "Ustawienia", ad: "Reklama", addPhotos: "Dodaj zdjęcia",
+      camera: "Aparat", uploadPhotos: "Wgraj zdjęcia", addIngredients: "Dodaj składniki", photos: "Zdjęcia",
+      selectedPhotos: "Wybrane zdjęcia", cook: "Gotuj", ingredients: "Składniki", close: "Zamknij",
+      manualPlaceholder: "2 jajka, ser 100 g, mleko…", quickIngredients: "Szybkie składniki", done: "Gotowe",
+      recipes: "Przepisy", food: "Jedzenie", apiKey: "Klucz API OpenAI", apiKeyPlaceholder: "Klucz API", debug: "Debug",
+      analyses: "Analizy: {count}", loading: "Ładowanie", photo: "Zdjęcie {number}", removePhoto: "Usuń zdjęcie {number}",
+      notPhoto: "To nie zdjęcie", photoTooLarge: "Zdjęcie ponad 25 MB", maxPhotos: "Maks. 15",
+      couldNotReadPhoto: "Nie udało się odczytać zdjęcia.",
+      couldNotOpenPhoto: "Nie udało się otworzyć zdjęcia. Użyj JPG lub PNG.",
+      couldNotPreparePhoto: "Nie udało się przygotować zdjęcia.",
+      addPhotoOrIngredient: "Dodaj zdjęcie lub składnik", addApiKey: "Dodaj klucz API",
+      emptyAi: "Pusta odpowiedź AI. Spróbuj ponownie.", timedOut: "Przekroczono czas. Spróbuj ponownie.",
+      noConnection: "Brak połączenia. Spróbuj ponownie.", serverError: "Błąd serwera {status}.",
+      invalidApiKey: "Nieprawidłowy klucz API.", apiLimit: "Limit API lub brak środków.",
+      aiRejected: "AI odrzuciło żądanie", aiError: "Błąd AI {status}", added: "dodane", dish: "Danie",
+      protein: "białko", fat: "tłuszcz", carbs: "węgle", total: "razem", perServing: "na porcję ({count})",
+      adFull: "Reklama pełnoekranowa (test)", adNote: "Snap2Cook jest darmowy dzięki reklamom.",
+      quick_eggs: "jajka", quick_milk: "mleko", quick_cheese: "ser", quick_bread: "chleb",
+      quick_tomatoes: "pomidory", quick_chicken: "kurczak"
+    },
+    de: {
+      language: "Sprache", clear: "Löschen", settings: "Einstellungen", ad: "Anzeige", addPhotos: "Fotos hinzufügen",
+      camera: "Kamera", uploadPhotos: "Fotos hochladen", addIngredients: "Zutaten hinzufügen", photos: "Fotos",
+      selectedPhotos: "Ausgewählte Fotos", cook: "Kochen", ingredients: "Zutaten", close: "Schließen",
+      manualPlaceholder: "2 Eier, Käse 100 g, Milch…", quickIngredients: "Schnelle Zutaten", done: "Fertig",
+      recipes: "Rezepte", food: "Lebensmittel", apiKey: "OpenAI-API-Schlüssel", apiKeyPlaceholder: "API-Schlüssel", debug: "Debug",
+      analyses: "Analysen: {count}", loading: "Laden", photo: "Foto {number}", removePhoto: "Foto {number} entfernen",
+      notPhoto: "Kein Foto", photoTooLarge: "Foto über 25 MB", maxPhotos: "Max. 15",
+      couldNotReadPhoto: "Foto konnte nicht gelesen werden.",
+      couldNotOpenPhoto: "Foto konnte nicht geöffnet werden. JPG oder PNG verwenden.",
+      couldNotPreparePhoto: "Foto konnte nicht vorbereitet werden.",
+      addPhotoOrIngredient: "Foto oder Zutat hinzufügen", addApiKey: "API-Schlüssel hinzufügen",
+      emptyAi: "Leere KI-Antwort. Bitte erneut versuchen.",
+      timedOut: "Zeitüberschreitung. Bitte erneut versuchen.",
+      noConnection: "Keine Verbindung. Bitte erneut versuchen.", serverError: "Serverfehler {status}.",
+      invalidApiKey: "Ungültiger API-Schlüssel.", apiLimit: "API-Limit oder kein Guthaben.",
+      aiRejected: "KI hat die Anfrage abgelehnt", aiError: "KI-Fehler {status}", added: "hinzugefügt", dish: "Gericht",
+      protein: "Eiweiß", fat: "Fett", carbs: "Kohlenhydrate", total: "gesamt", perServing: "pro Portion ({count})",
+      adFull: "Vollbildanzeige (Test)", adNote: "Snap2Cook ist dank Werbung kostenlos.",
+      quick_eggs: "Eier", quick_milk: "Milch", quick_cheese: "Käse", quick_bread: "Brot",
+      quick_tomatoes: "Tomaten", quick_chicken: "Hähnchen"
+    },
+    es: {
+      language: "Idioma", clear: "Borrar", settings: "Ajustes", ad: "Anuncio", addPhotos: "Añadir fotos",
+      camera: "Cámara", uploadPhotos: "Subir fotos", addIngredients: "Añadir ingredientes", photos: "Fotos",
+      selectedPhotos: "Fotos seleccionadas", cook: "Cocinar", ingredients: "Ingredientes", close: "Cerrar",
+      manualPlaceholder: "2 huevos, queso 100 g, leche…", quickIngredients: "Ingredientes rápidos", done: "Listo",
+      recipes: "Recetas", food: "Alimentos", apiKey: "Clave API de OpenAI", apiKeyPlaceholder: "Clave API", debug: "Depuración",
+      analyses: "Análisis: {count}", loading: "Cargando", photo: "Foto {number}", removePhoto: "Eliminar foto {number}",
+      notPhoto: "No es una foto", photoTooLarge: "Foto de más de 25 MB", maxPhotos: "Máx. 15",
+      couldNotReadPhoto: "No se pudo leer la foto.",
+      couldNotOpenPhoto: "No se pudo abrir la foto. Usa JPG o PNG.",
+      couldNotPreparePhoto: "No se pudo preparar la foto.",
+      addPhotoOrIngredient: "Añade una foto o un ingrediente", addApiKey: "Añade la clave API",
+      emptyAi: "Respuesta vacía de la IA. Inténtalo de nuevo.",
+      timedOut: "Tiempo agotado. Inténtalo de nuevo.",
+      noConnection: "Sin conexión. Inténtalo de nuevo.", serverError: "Error del servidor {status}.",
+      invalidApiKey: "Clave API no válida.", apiLimit: "Límite de API o sin saldo.",
+      aiRejected: "La IA rechazó la solicitud", aiError: "Error de IA {status}", added: "añadido", dish: "Plato",
+      protein: "proteínas", fat: "grasa", carbs: "carbohidratos", total: "total", perServing: "por porción ({count})",
+      adFull: "Anuncio a pantalla completa (prueba)", adNote: "Snap2Cook es gratis gracias a los anuncios.",
+      quick_eggs: "huevos", quick_milk: "leche", quick_cheese: "queso", quick_bread: "pan",
+      quick_tomatoes: "tomates", quick_chicken: "pollo"
+    },
+    fr: {
+      language: "Langue", clear: "Effacer", settings: "Réglages", ad: "Publicité", addPhotos: "Ajouter des photos",
+      camera: "Appareil photo", uploadPhotos: "Envoyer des photos", addIngredients: "Ajouter des ingrédients", photos: "Photos",
+      selectedPhotos: "Photos sélectionnées", cook: "Cuisiner", ingredients: "Ingrédients", close: "Fermer",
+      manualPlaceholder: "2 œufs, fromage 100 g, lait…", quickIngredients: "Ingrédients rapides", done: "Terminé",
+      recipes: "Recettes", food: "Aliments", apiKey: "Clé API OpenAI", apiKeyPlaceholder: "Clé API", debug: "Débogage",
+      analyses: "Analyses : {count}", loading: "Chargement", photo: "Photo {number}", removePhoto: "Supprimer la photo {number}",
+      notPhoto: "Ce n’est pas une photo", photoTooLarge: "Photo de plus de 25 Mo", maxPhotos: "Max. 15",
+      couldNotReadPhoto: "Impossible de lire la photo.",
+      couldNotOpenPhoto: "Impossible d’ouvrir la photo. Utilisez JPG ou PNG.",
+      couldNotPreparePhoto: "Impossible de préparer la photo.",
+      addPhotoOrIngredient: "Ajoutez une photo ou un ingrédient", addApiKey: "Ajoutez la clé API",
+      emptyAi: "Réponse IA vide. Réessayez.", timedOut: "Délai dépassé. Réessayez.",
+      noConnection: "Pas de connexion. Réessayez.", serverError: "Erreur du serveur {status}.",
+      invalidApiKey: "Clé API invalide.", apiLimit: "Limite API ou solde insuffisant.",
+      aiRejected: "L’IA a rejeté la demande", aiError: "Erreur IA {status}", added: "ajouté", dish: "Plat",
+      protein: "protéines", fat: "lipides", carbs: "glucides", total: "total", perServing: "par portion ({count})",
+      adFull: "Publicité plein écran (test)", adNote: "Snap2Cook est gratuit grâce aux publicités.",
+      quick_eggs: "œufs", quick_milk: "lait", quick_cheese: "fromage", quick_bread: "pain",
+      quick_tomatoes: "tomates", quick_chicken: "poulet"
+    }
+  };
+  const PROMPTS = {
+    en: {
+      system: "You extract ingredients from photos and generate simple recipes in English.",
+      introPhotos: "You are a cooking assistant. Use the kitchen photos and the manual ingredient list together.",
+      introNoPhotos: "You are a cooking assistant. Use the manual ingredient list. There are no photos.",
+      manual: "Manual ingredients:", none: "(none)",
+      task1Photos: "1) In \"{products}:\", list the food found in the photos and manual list. Include every manual ingredient, keep quantities, and do not duplicate items.",
+      task1NoPhotos: "1) In \"{products}:\", list the food found in the manual list. Keep quantities and do not duplicate items.",
+      task2: "2) In \"{recipes}:\", suggest exactly 3 simple dishes using those foods.",
+      assume: "Assume salt, pepper, oil, water, flour and basic spices are available.",
+      reply: "Reply in English, exactly in this format:", item: "item", dishName: "DISH NAME",
+      descriptionExample: "short description", ingredientExample1: "ingredient 1 (200 g)",
+      ingredientExample2: "ingredient 2 (2 pieces)", step1: "step 1", step2: "step 2",
+      onlyFormat: "Add nothing outside this format."
+    },
+    pl: {
+      system: "Wyodrębniasz składniki ze zdjęć i tworzysz proste przepisy po polsku.",
+      introPhotos: "Jesteś asystentem kulinarnym. Użyj razem zdjęć kuchni i ręcznej listy składników.",
+      introNoPhotos: "Jesteś asystentem kulinarnym. Użyj ręcznej listy składników. Nie ma zdjęć.",
+      manual: "Ręczne składniki:", none: "(brak)",
+      task1Photos: "1) W sekcji „{products}:” wypisz jedzenie znalezione na zdjęciach i na ręcznej liście. Uwzględnij każdy ręczny składnik, zachowaj ilości i nie dubluj pozycji.",
+      task1NoPhotos: "1) W sekcji „{products}:” wypisz jedzenie z ręcznej listy. Zachowaj ilości i nie dubluj pozycji.",
+      task2: "2) W sekcji „{recipes}:” zaproponuj dokładnie 3 proste dania z tych produktów.",
+      assume: "Załóż, że dostępne są sól, pieprz, olej, woda, mąka i podstawowe przyprawy.",
+      reply: "Odpowiedz po polsku, dokładnie w tym formacie:", item: "pozycja", dishName: "NAZWA DANIA",
+      descriptionExample: "krótki opis", ingredientExample1: "składnik 1 (200 g)",
+      ingredientExample2: "składnik 2 (2 szt.)", step1: "krok 1", step2: "krok 2",
+      onlyFormat: "Nie dodawaj nic poza tym formatem."
+    },
+    de: {
+      system: "Du erkennst Zutaten auf Fotos und erstellst einfache Rezepte auf Deutsch.",
+      introPhotos: "Du bist ein Kochassistent. Nutze die Küchenfotos und die manuelle Zutatenliste zusammen.",
+      introNoPhotos: "Du bist ein Kochassistent. Nutze die manuelle Zutatenliste. Es gibt keine Fotos.",
+      manual: "Manuelle Zutaten:", none: "(keine)",
+      task1Photos: "1) Liste unter „{products}:“ die Lebensmittel aus den Fotos und der manuellen Liste auf. Nimm jede manuelle Zutat auf, behalte Mengen bei und vermeide Duplikate.",
+      task1NoPhotos: "1) Liste unter „{products}:“ die Lebensmittel aus der manuellen Liste auf. Behalte Mengen bei und vermeide Duplikate.",
+      task2: "2) Schlage unter „{recipes}:“ genau 3 einfache Gerichte mit diesen Lebensmitteln vor.",
+      assume: "Gehe davon aus, dass Salz, Pfeffer, Öl, Wasser, Mehl und grundlegende Gewürze vorhanden sind.",
+      reply: "Antworte auf Deutsch, genau in diesem Format:", item: "Position", dishName: "GERICHTNAME",
+      descriptionExample: "kurze Beschreibung", ingredientExample1: "Zutat 1 (200 g)",
+      ingredientExample2: "Zutat 2 (2 Stück)", step1: "Schritt 1", step2: "Schritt 2",
+      onlyFormat: "Füge nichts außerhalb dieses Formats hinzu."
+    },
+    es: {
+      system: "Extraes ingredientes de fotos y generas recetas sencillas en español.",
+      introPhotos: "Eres un asistente de cocina. Usa juntas las fotos de la cocina y la lista manual de ingredientes.",
+      introNoPhotos: "Eres un asistente de cocina. Usa la lista manual de ingredientes. No hay fotos.",
+      manual: "Ingredientes manuales:", none: "(ninguno)",
+      task1Photos: "1) En «{products}:», enumera los alimentos de las fotos y de la lista manual. Incluye cada ingrediente manual, conserva las cantidades y no dupliques elementos.",
+      task1NoPhotos: "1) En «{products}:», enumera los alimentos de la lista manual. Conserva las cantidades y no dupliques elementos.",
+      task2: "2) En «{recipes}:», sugiere exactamente 3 platos sencillos con esos alimentos.",
+      assume: "Supón que hay sal, pimienta, aceite, agua, harina y especias básicas.",
+      reply: "Responde en español, exactamente con este formato:", item: "elemento", dishName: "NOMBRE DEL PLATO",
+      descriptionExample: "descripción breve", ingredientExample1: "ingrediente 1 (200 g)",
+      ingredientExample2: "ingrediente 2 (2 piezas)", step1: "paso 1", step2: "paso 2",
+      onlyFormat: "No añadas nada fuera de este formato."
+    },
+    fr: {
+      system: "Tu extrais les ingrédients des photos et génères des recettes simples en français.",
+      introPhotos: "Tu es un assistant culinaire. Utilise ensemble les photos de la cuisine et la liste manuelle d’ingrédients.",
+      introNoPhotos: "Tu es un assistant culinaire. Utilise la liste manuelle d’ingrédients. Il n’y a pas de photos.",
+      manual: "Ingrédients manuels :", none: "(aucun)",
+      task1Photos: "1) Dans «{products}:», liste les aliments des photos et de la liste manuelle. Inclus chaque ingrédient manuel, conserve les quantités et évite les doublons.",
+      task1NoPhotos: "1) Dans «{products}:», liste les aliments de la liste manuelle. Conserve les quantités et évite les doublons.",
+      task2: "2) Dans «{recipes}:», propose exactement 3 plats simples avec ces aliments.",
+      assume: "Suppose que sel, poivre, huile, eau, farine et épices de base sont disponibles.",
+      reply: "Réponds en français, exactement dans ce format :", item: "élément", dishName: "NOM DU PLAT",
+      descriptionExample: "courte description", ingredientExample1: "ingrédient 1 (200 g)",
+      ingredientExample2: "ingrédient 2 (2 pièces)", step1: "étape 1", step2: "étape 2",
+      onlyFormat: "N’ajoute rien en dehors de ce format."
+    }
+  };
+  function detectLanguage() {
+    try {
+      const stored = localStorage.getItem("snap2cook_language");
+      if (SUPPORTED_LANGUAGES.includes(stored)) return stored;
+    } catch (e) {}
+    const browserLanguages = navigator.languages && navigator.languages.length
+      ? navigator.languages : [navigator.language || "en"];
+    for (const value of browserLanguages) {
+      const code = String(value || "").slice(0, 2).toLowerCase();
+      if (SUPPORTED_LANGUAGES.includes(code)) return code;
+    }
+    return "en";
+  }
+  let currentLanguage = detectLanguage();
+  let lastResults = null;
+  function t(key, values) {
+    let value = (TRANSLATIONS[currentLanguage] && TRANSLATIONS[currentLanguage][key]) ||
+      TRANSLATIONS.en[key] || key;
+    Object.entries(values || {}).forEach(([name, replacement]) => {
+      value = value.replace("{" + name + "}", replacement);
+    });
+    return value;
+  }
+  function applyLanguage(language, persist) {
+    currentLanguage = SUPPORTED_LANGUAGES.includes(language) ? language : "en";
+    document.documentElement.lang = currentLanguage;
+    languageSelect.value = currentLanguage;
+    languageSelect.setAttribute("aria-label", t("language"));
+    languagePicker.title = t("language");
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      el.setAttribute("aria-label", t(el.dataset.i18nAria));
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      el.title = t(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      el.placeholder = t(el.dataset.i18nPlaceholder);
+    });
+    document.querySelectorAll(".quick-chip").forEach((chip) => {
+      const label = t("quick_" + chip.dataset.ingredient);
+      chip.setAttribute("aria-label", label);
+      chip.title = label;
+    });
+    if (persist) {
+      try { localStorage.setItem("snap2cook_language", currentLanguage); } catch (e) {}
+      setStatus("");
+    }
+    updateUsageCounter();
+    renderPreview();
+    updateManualBadge();
+    if (lastResults) {
+      renderProducts(lastResults.products, lastResults.manualIngredients);
+      renderRecipes(lastResults.recipes);
+    }
+    translateAdCopy(document);
+  }
+  languageSelect.addEventListener("change", () => applyLanguage(languageSelect.value, true));
   let analysisCount = 0;
   let statusTimer = null;
   const recipeState = {};
@@ -381,7 +657,7 @@
   });
 
   function updateUsageCounter() {
-    usageCounterEl.textContent = analysisCount ? "Analyses: " + analysisCount : "";
+    usageCounterEl.textContent = analysisCount ? t("analyses", { count: analysisCount }) : "";
   }
   function updatePhotoCounter() {
     photoCounterEl.textContent = selectedFiles.length + "/" + MAX_PHOTOS;
@@ -392,7 +668,7 @@
       .split(/[\n,;]+/)
       .map((item) => item.replace(/^\s*(?:[-–*•]|\d+[.)])\s*/, "").trim())
       .filter((item) => {
-        const key = item.toLocaleLowerCase("en-GB");
+        const key = item.toLocaleLowerCase(LOCALES[currentLanguage]);
         if (!item || seen.has(key)) return false;
         seen.add(key);
         return true;
@@ -415,7 +691,7 @@
   function loadingIcon() {
     const wrap = document.createElement("div");
     wrap.className = "loading";
-    wrap.innerHTML = '<div class="spinner" aria-label="Loading"></div>';
+    wrap.innerHTML = '<div class="spinner" role="status" aria-label="' + t("loading") + '"></div>';
     return wrap;
   }
 
@@ -442,7 +718,7 @@
       const wrap = document.createElement("div");
       wrap.className = "preview-thumb";
       const img = document.createElement("img");
-      img.alt = "Photo " + (index + 1);
+      img.alt = t("photo", { number: index + 1 });
       if (typeof URL !== "undefined" && URL.createObjectURL) {
         const url = URL.createObjectURL(file);
         previewUrls.push(url);
@@ -456,7 +732,7 @@
       removeBtn.type = "button";
       removeBtn.className = "preview-remove";
       removeBtn.textContent = "×";
-      removeBtn.setAttribute("aria-label", "Remove photo " + (index + 1));
+      removeBtn.setAttribute("aria-label", t("removePhoto", { number: index + 1 }));
       removeBtn.addEventListener("click", () => {
         selectedFiles.splice(index, 1);
         renderPreview();
@@ -477,22 +753,26 @@
     if (!incoming.length) return;
     const problems = [];
     incoming.forEach((file) => {
-      if (!isImageFile(file)) { problems.push("not a photo"); return; }
-      if (file.size > MAX_FILE_BYTES) { problems.push("photo over 25 MB"); return; }
+      if (!isImageFile(file)) { problems.push(t("notPhoto")); return; }
+      if (file.size > MAX_FILE_BYTES) { problems.push(t("photoTooLarge")); return; }
       const duplicate = selectedFiles.some((f) =>
         f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
       if (duplicate) return;
-      if (selectedFiles.length >= MAX_PHOTOS) { problems.push("15 max"); return; }
+      if (selectedFiles.length >= MAX_PHOTOS) { problems.push(t("maxPhotos")); return; }
       selectedFiles.push(file);
     });
     renderPreview();
-    if (problems.length) setStatus(problems.join(" · "), true);
+    if (problems.length) setStatus(Array.from(new Set(problems)).join(" · "), true);
   }
   document.querySelectorAll(".quick-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
-      const ingredient = chip.dataset.ingredient;
+      const key = "quick_" + chip.dataset.ingredient;
+      const ingredient = t(key);
+      const knownNames = SUPPORTED_LANGUAGES.map((language) =>
+        TRANSLATIONS[language][key].toLocaleLowerCase(LOCALES[language]));
       const current = parseManualIngredients();
-      if (!current.some((item) => item.toLocaleLowerCase("en-GB") === ingredient)) {
+      if (!current.some((item) =>
+          knownNames.includes(item.toLocaleLowerCase(LOCALES[currentLanguage])))) {
         manualIngredientsInput.value = current.concat(ingredient).join(", ");
       }
       updateManualBadge();
@@ -514,7 +794,7 @@
     return new Promise((resolve, reject) => {
       const r = new FileReader();
       r.onload = (e) => resolve(e.target.result);
-      r.onerror = () => reject(new Error("Could not read photo."));
+      r.onerror = () => reject(new Error(t("couldNotReadPhoto")));
       r.readAsDataURL(blob);
     });
   }
@@ -525,7 +805,7 @@
         bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
       } catch (e) {
         try { bitmap = await createImageBitmap(file); }
-        catch (e2) { throw new Error("Could not open photo. Use JPG or PNG."); }
+        catch (e2) { throw new Error(t("couldNotOpenPhoto")); }
       }
       try {
         const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
@@ -535,7 +815,7 @@
         canvas.height = Math.max(1, Math.round(bitmap.height * scale));
         canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-        if (!blob) throw new Error("Could not prepare photo.");
+        if (!blob) throw new Error(t("couldNotPreparePhoto"));
         return await blobToDataUrl(blob);
       } finally {
         if (bitmap.close) bitmap.close();
@@ -554,7 +834,7 @@
     const files = selectedFiles;
     const manualIngredients = parseManualIngredients();
     if (!files.length && !manualIngredients.length) {
-      setStatus("Add a photo or ingredient", true);
+      setStatus(t("addPhotoOrIngredient"), true);
       const row = document.getElementById("pickerRow");
       row.classList.remove("shake");
       void row.offsetWidth;
@@ -562,7 +842,7 @@
       return;
     }
     if (!proxyUrl() && !apiKey) {
-      setStatus("Add API key", true);
+      setStatus(t("addApiKey"), true);
       openSheet("settingsSheet");
       return;
     }
@@ -581,8 +861,13 @@
       const dataUrls = await readFilesAsDataUrls(files);
       const responseText = await callAnalyze(apiKey, dataUrls, manualIngredients);
       debugEl.textContent = responseText;
-      if (!responseText || !responseText.trim()) throw new Error("Empty AI response. Try again.");
+      if (!responseText || !responseText.trim()) throw new Error(t("emptyAi"));
       const parsed = parseModelOutput(responseText);
+      lastResults = {
+        products: parsed.products,
+        recipes: parsed.recipes,
+        manualIngredients: manualIngredients.slice()
+      };
       renderProducts(parsed.products, manualIngredients);
       renderRecipes(parsed.recipes);
       analysisCount++;
@@ -605,6 +890,7 @@
     cameraInput.value = "";
     selectedFiles = [];
     manualIngredientsInput.value = "";
+    lastResults = null;
     productsContent.innerHTML = "";
     recipesContent.innerHTML = "";
     debugEl.textContent = "";
@@ -628,18 +914,18 @@
       res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ images: imageUrls, manualIngredients }),
+        body: JSON.stringify({ images: imageUrls, manualIngredients, language: currentLanguage }),
         signal: controller ? controller.signal : undefined
       });
     } catch (e) {
-      if (e && e.name === "AbortError") throw new Error("Timed out. Try again.");
-      throw new Error("No connection. Try again.");
+      if (e && e.name === "AbortError") throw new Error(t("timedOut"));
+      throw new Error(t("noConnection"));
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }
     let data = null;
     try { data = await res.json(); } catch (e) {}
-    if (!res.ok) throw new Error((data && data.error) || ("Server error " + res.status + "."));
+    if (!res.ok) throw new Error((data && data.error) || t("serverError", { status: res.status }));
     return data && typeof data.text === "string" ? data.text : "";
   }
   async function callAnalyze(apiKey, imageUrls, manualIngredients) {
@@ -647,55 +933,58 @@
     return callOpenAI(apiKey, imageUrls, manualIngredients);
   }
   function buildPrompt(manualIngredients, hasPhotos) {
+    const headings = HEADINGS[currentLanguage];
+    const prompt = PROMPTS[currentLanguage];
     const manualText = manualIngredients.length
       ? manualIngredients.map((item) => "- " + item).join("\n")
-      : "(none)";
-    return `
-You are a cooking assistant. ${hasPhotos ? "Use the kitchen photos and the manual ingredient list together." : "Use the manual ingredient list. There are no photos."}
+      : prompt.none;
+    const task1 = (hasPhotos ? prompt.task1Photos : prompt.task1NoPhotos)
+      .replace("{products}", headings.products);
+    const task2 = prompt.task2.replace("{recipes}", headings.recipes);
+    return `${hasPhotos ? prompt.introPhotos : prompt.introNoPhotos}
 
-Manual ingredients:
+${prompt.manual}
 ${manualText}
 
-Tasks:
-1) In "Products:", list the food found ${hasPhotos ? "in the photos and manual list" : "in the manual list"}. Include every manual ingredient, keep quantities, and do not duplicate items.
-2) In "Recipes:", suggest exactly 3 simple dishes using those foods.
-Assume salt, pepper, oil, water, flour and basic spices are available.
+${task1}
+${task2}
+${prompt.assume}
 
-Reply in English, exactly in this format:
+${prompt.reply}
 
-Products:
-- item 1
-- item 2
-- item 3
+${headings.products}:
+- ${prompt.item} 1
+- ${prompt.item} 2
+- ${prompt.item} 3
 
-Recipes:
-1. DISH NAME
-Description: short description.
-Servings: 2
-Ingredients:
-- ingredient 1 (200 g)
-- ingredient 2 (2 pieces)
-Steps:
-- step 1
-- step 2
+${headings.recipes}:
+1. ${prompt.dishName}
+${headings.description}: ${prompt.descriptionExample}.
+${headings.servings}: 2
+${headings.ingredients}:
+- ${prompt.ingredientExample1}
+- ${prompt.ingredientExample2}
+${headings.steps}:
+- ${prompt.step1}
+- ${prompt.step2}
 
-2. DISH NAME
-Description: ...
-Servings: ...
-Ingredients:
-- ... (grams)
-Steps:
+2. ${prompt.dishName}
+${headings.description}: ...
+${headings.servings}: ...
+${headings.ingredients}:
+- ... (g)
+${headings.steps}:
 - ...
 
-3. DISH NAME
-Description: ...
-Servings: ...
-Ingredients:
-- ... (grams)
-Steps:
+3. ${prompt.dishName}
+${headings.description}: ...
+${headings.servings}: ...
+${headings.ingredients}:
+- ... (g)
+${headings.steps}:
 - ...
 
-Add nothing outside this format.
+${prompt.onlyFormat}
 `;
   }
   async function callOpenAI(apiKey, imageUrls, manualIngredients) {
@@ -704,7 +993,7 @@ Add nothing outside this format.
       model: "gpt-4o-mini",
       temperature: 0.5,
       messages: [
-        { role: "system", content: "You extract ingredients from photos and generate simple recipes in English." },
+        { role: "system", content: PROMPTS[currentLanguage].system },
         { role: "user", content: [
           { type: "text", text: prompt },
           ...imageUrls.map((url) => ({ type: "image_url", image_url: { url } }))
@@ -722,8 +1011,8 @@ Add nothing outside this format.
         signal: controller ? controller.signal : undefined
       });
     } catch (e) {
-      if (e && e.name === "AbortError") throw new Error("Timed out. Try again.");
-      throw new Error("No connection. Try again.");
+      if (e && e.name === "AbortError") throw new Error(t("timedOut"));
+      throw new Error(t("noConnection"));
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }
@@ -733,10 +1022,10 @@ Add nothing outside this format.
         const errData = await res.json();
         detail = (errData && errData.error && errData.error.message) || "";
       } catch (e) {}
-      if (res.status === 401) throw new Error("Invalid API key.");
-      if (res.status === 429) throw new Error("API limit or no credit.");
-      if (res.status === 400) throw new Error("AI rejected the request" + (detail ? ": " + detail : "."));
-      throw new Error("AI error " + res.status + (detail ? ": " + detail : "."));
+      if (res.status === 401) throw new Error(t("invalidApiKey"));
+      if (res.status === 429) throw new Error(t("apiLimit"));
+      if (res.status === 400) throw new Error(t("aiRejected") + (detail ? ": " + detail : "."));
+      throw new Error(t("aiError", { status: res.status }) + (detail ? ": " + detail : "."));
     }
     const data = await res.json();
     const content = data && data.choices && data.choices[0] &&
@@ -753,8 +1042,8 @@ Add nothing outside this format.
   function parseModelOutput(text) {
     const cleaned = cleanModelText(text);
     const heading = "(?:^|\\n)\\s*(?:#{1,3}\\s*)?(?:\\*\\*)?";
-    const prodRegex = new RegExp(heading + "(?:Products|Produkty)\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*?)" + heading + "(?:Recipes|Przepisy)\\s*:?\\s*(?:\\*\\*)?\\s*:?", "i");
-    const recipRegex = new RegExp(heading + "(?:Recipes|Przepisy)\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*)", "i");
+    const prodRegex = new RegExp(heading + "(?:Products|Produkty|Produkte|Productos|Produits)\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*?)" + heading + "(?:Recipes|Przepisy|Rezepte|Recetas|Recettes)\\s*:?\\s*(?:\\*\\*)?\\s*:?", "i");
+    const recipRegex = new RegExp(heading + "(?:Recipes|Przepisy|Rezepte|Recetas|Recettes)\\s*:?\\s*(?:\\*\\*)?\\s*:?\\s*([\\s\\S]*)", "i");
     let products = "";
     let recipes = "";
     const prodMatch = cleaned.match(prodRegex);
@@ -770,10 +1059,10 @@ Add nothing outside this format.
       .map((l) => l.trim().replace(/^(?:[-–*•]|\d+[.)])\s*/, "").replace(/\*\*/g, "").trim())
       .filter(Boolean);
     manualIngredients.forEach((manual) => {
-      const normalized = manual.toLocaleLowerCase("en-GB");
-      if (!items.some((item) => item.toLocaleLowerCase("en-GB").includes(normalized) ||
-          normalized.includes(item.toLocaleLowerCase("en-GB")))) {
-        items.push(manual + " (added)");
+      const normalized = manual.toLocaleLowerCase(LOCALES[currentLanguage]);
+      if (!items.some((item) => item.toLocaleLowerCase(LOCALES[currentLanguage]).includes(normalized) ||
+          normalized.includes(item.toLocaleLowerCase(LOCALES[currentLanguage])))) {
+        items.push(manual + " (" + t("added") + ")");
       }
     });
     productsContent.innerHTML = "";
@@ -798,11 +1087,13 @@ Add nothing outside this format.
       const m = line.match(/^\s*(?:#{1,3}\s*)?(\d+)[.)]\s+(.+)$/);
       if (!m || parseInt(m[1], 10) !== expected) return;
       const title = m[2].replace(/\*\*/g, "").trim();
-      const letters = title.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "");
-      const upper = letters.replace(/[^A-ZÀ-ÖØ-Þ]/g, "").length;
+      const letters = title.replace(/[^\p{L}]/gu, "");
+      const upper = Array.from(letters).filter((letter) =>
+        letter === letter.toLocaleUpperCase(LOCALES[currentLanguage]) &&
+        letter !== letter.toLocaleLowerCase(LOCALES[currentLanguage])).length;
       const mostlyUpper = letters.length >= 3 && upper / letters.length >= 0.7;
       const lookahead = lines.slice(i + 1, i + 4).join("\n");
-      const hasRecipeFields = /(Description|Servings|Ingredients|Opis|Porcje|Składniki)\s*:/i.test(lookahead);
+      const hasRecipeFields = /(Description|Servings|Ingredients|Opis|Porcje|Składniki|Beschreibung|Portionen|Zutaten|Descripción|Porciones|Ingredientes|Portions|Ingrédients)\s*:/i.test(lookahead);
       if (mostlyUpper || hasRecipeFields) {
         starts.push(i);
         expected++;
@@ -823,46 +1114,148 @@ Add nothing outside this format.
       recipesContent.appendChild(createRecipeCard(part, String(idx)));
     });
   }
-  function nutritionLegacyText(text) {
-    const swaps = [
-      [/\bServings\s*:/gi, "Porcje:"], [/\bIngredients\s*:/gi, "Składniki:"],
-      [/\bSteps\s*:/gi, "Kroki:"], [/\bpieces?\b/gi, "szt"],
-      [/\btablespoons?\b/gi, "łyżka"], [/\bteaspoons?\b/gi, "łyżeczka"],
-      [/\bcups?\b/gi, "szklanka"], [/\bslices?\b/gi, "plaster"],
-      [/\bcans?\b/gi, "puszka"], [/\bcloves?\b/gi, "ząbek"],
-      [/\bchicken breast\b/gi, "pierś z kurczaka"], [/\bground beef\b/gi, "wołowina mielona"],
-      [/\bcooked rice\b/gi, "ryż gotowany"], [/\bcooked pasta\b/gi, "makaron gotowany"],
-      [/\bchicken\b/gi, "kurczak"], [/\bbeef\b/gi, "wołowina"], [/\bpork\b/gi, "wieprzowina"],
-      [/\bham\b/gi, "szynka"], [/\bsausages?\b/gi, "kiełbasa"], [/\bbacon\b/gi, "boczek"],
-      [/\bsalmon\b/gi, "łosoś"], [/\btuna\b/gi, "tuńczyk"], [/\beggs?\b/gi, "jajka"],
-      [/\bmilk\b/gi, "mleko"], [/\bcheese\b/gi, "ser"], [/\byogh?urt\b/gi, "jogurt"],
-      [/\bcream\b/gi, "śmietana"], [/\bbutter\b/gi, "masło"], [/\boil\b/gi, "olej"],
-      [/\bpotatoes?\b/gi, "ziemniaki"], [/\brice\b/gi, "ryż"], [/\bpasta\b/gi, "makaron"],
-      [/\bbread\b/gi, "chleb"], [/\bbuns?\b/gi, "bułka"], [/\bflour\b/gi, "mąka"],
-      [/\boats\b/gi, "płatki owsiane"], [/\btomatoes?\b/gi, "pomidory"],
-      [/\bcucumbers?\b/gi, "ogórek"], [/\bonions?\b/gi, "cebula"], [/\bgarlic\b/gi, "czosnek"],
-      [/\bcarrots?\b/gi, "marchew"], [/\bpeppers?\b/gi, "papryka"], [/\bbroccoli\b/gi, "brokuły"],
-      [/\bspinach\b/gi, "szpinak"], [/\blettuce\b/gi, "sałata"], [/\bapples?\b/gi, "jabłko"],
-      [/\bbananas?\b/gi, "banan"], [/\bavocado\b/gi, "awokado"], [/\bbeans\b/gi, "fasola"],
-      [/\bchickpeas\b/gi, "ciecierzyca"], [/\blentils\b/gi, "soczewica"],
-      [/\bcorn\b/gi, "kukurydza"], [/\bpeas\b/gi, "groszek"], [/\bsugar\b/gi, "cukier"],
-      [/\bhoney\b/gi, "miód"], [/\bwalnuts?\b/gi, "orzechy włoskie"], [/\balmonds?\b/gi, "migdały"]
-    ];
-    return swaps.reduce((value, pair) => value.replace(pair[0], pair[1]), String(text || ""));
+  function replaceNutritionTerm(value, term, replacement) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp("(^|[^\\p{L}])(" + escaped + ")(?=$|[^\\p{L}])", "giu");
+    return value.replace(pattern, (match, prefix) => prefix + replacement);
   }
-  function englishNutritionBadge(badge) {
-    if (!badge) return null;
-    badge.textContent = badge.textContent
-      .replace(/^🥗\s*/, "")
-      .replace(/Wartości odżywcze \(szacunek\): ok\./g, "≈")
-      .replace(/białko/g, "protein")
-      .replace(/tłuszcz/g, "fat")
-      .replace(/węgle/g, "carbs")
-      .replace(/na całe danie; na porcję/g, "total; per serving")
-      .replace(/ok\./g, "≈")
-      .replace(/\(nie policzono:[^)]*\)/g, "")
-      .replace(/(\d),(\d)/g, "$1.$2")
-      .trim();
+  function canonicalNutritionText(text) {
+    const swaps = [
+      ["Description", "Opis"], ["Servings", "Porcje"], ["Ingredients", "Składniki"], ["Steps", "Kroki"],
+      ["Beschreibung", "Opis"], ["Portionen", "Porcje"], ["Zutaten", "Składniki"], ["Schritte", "Kroki"],
+      ["Descripción", "Opis"], ["Porciones", "Porcje"], ["Ingredientes", "Składniki"], ["Pasos", "Kroki"],
+      ["Portions", "Porcje"], ["Ingrédients", "Składniki"], ["Étapes", "Kroki"],
+      ["tablespoons", "łyżka"], ["tablespoon", "łyżka"], ["teaspoons", "łyżeczka"], ["teaspoon", "łyżeczka"],
+      ["Esslöffel", "łyżka"], ["Teelöffel", "łyżeczka"],
+      ["cucharadas", "łyżka"], ["cucharada", "łyżka"], ["cucharaditas", "łyżeczka"], ["cucharadita", "łyżeczka"],
+      ["cuillères à soupe", "łyżka"], ["cuillère à soupe", "łyżka"],
+      ["cuillères à café", "łyżeczka"], ["cuillère à café", "łyżeczka"],
+      ["pieces", "szt"], ["piece", "szt"], ["Stück", "szt"], ["piezas", "szt"], ["pieza", "szt"],
+      ["pièces", "szt"], ["pièce", "szt"],
+      ["cups", "szklanka"], ["cup", "szklanka"], ["Tassen", "szklanka"], ["Tasse", "szklanka"],
+      ["tazas", "szklanka"], ["taza", "szklanka"], ["tasses", "szklanka"], ["tasse", "szklanka"],
+      ["slices", "plastry"], ["slice", "plastry"], ["Scheiben", "plastry"], ["Scheibe", "plastry"],
+      ["rebanadas", "plastry"], ["rebanada", "plastry"], ["tranches", "plastry"], ["tranche", "plastry"],
+      ["cans", "puszka"], ["can", "puszka"], ["Dosen", "puszka"], ["Dose", "puszka"],
+      ["latas", "puszka"], ["lata", "puszka"], ["boîtes", "puszka"], ["boîte", "puszka"],
+      ["cloves", "ząbki"], ["clove", "ząbki"], ["Zehen", "ząbki"], ["Zehe", "ząbki"],
+      ["dientes", "ząbki"], ["diente", "ząbki"], ["gousses", "ząbki"], ["gousse", "ząbki"],
+
+      ["chicken breast", "pierś z kurczaka"], ["ground beef", "wołowina mielona"],
+      ["cooked rice", "ryż gotowany"], ["cooked pasta", "makaron gotowany"],
+      ["chicken", "kurczak"], ["beef", "wołowina"], ["pork", "wieprzowina"], ["ham", "szynka"],
+      ["sausages", "kiełbasa"], ["sausage", "kiełbasa"], ["bacon", "boczek"], ["salmon", "łosoś"],
+      ["tuna", "tuńczyk"], ["eggs", "jajka"], ["egg", "jajka"], ["milk", "mleko"], ["cheese", "ser"],
+      ["yoghurt", "jogurt"], ["yogurt", "jogurt"], ["cream", "śmietana"], ["butter", "masło"],
+      ["oil", "olej"], ["potatoes", "ziemniaki"], ["potato", "ziemniaki"], ["rice", "ryż"],
+      ["pasta", "makaron"], ["bread", "chleb"], ["buns", "bułka"], ["bun", "bułka"],
+      ["flour", "mąka"], ["oats", "płatki owsiane"], ["tomatoes", "pomidory"], ["tomato", "pomidory"],
+      ["cucumbers", "ogórek"], ["cucumber", "ogórek"], ["onions", "cebula"], ["onion", "cebula"],
+      ["garlic", "czosnek"], ["carrots", "marchew"], ["carrot", "marchew"], ["peppers", "papryka"],
+      ["pepper", "papryka"], ["broccoli", "brokuły"], ["spinach", "szpinak"], ["lettuce", "sałata"],
+      ["apples", "jabłko"], ["apple", "jabłko"], ["bananas", "banan"], ["banana", "banan"],
+      ["avocado", "awokado"], ["beans", "fasola"], ["chickpeas", "ciecierzyca"],
+      ["lentils", "soczewica"], ["corn", "kukurydza"], ["peas", "groszek"], ["sugar", "cukier"],
+      ["honey", "miód"], ["walnuts", "orzechy włoskie"], ["walnut", "orzechy włoskie"],
+      ["almonds", "migdały"], ["almond", "migdały"],
+
+      ["Hähnchenbrust", "pierś z kurczaka"], ["Rinderhackfleisch", "wołowina mielona"],
+      ["gekochter Reis", "ryż gotowany"], ["gekochte Nudeln", "makaron gotowany"],
+      ["Hähnchen", "kurczak"], ["Rindfleisch", "wołowina"], ["Schweinefleisch", "wieprzowina"],
+      ["Schinken", "szynka"], ["Wurst", "kiełbasa"], ["Speck", "boczek"], ["Lachs", "łosoś"],
+      ["Thunfisch", "tuńczyk"], ["Eier", "jajka"], ["Ei", "jajka"], ["Milch", "mleko"],
+      ["Käse", "ser"], ["Joghurt", "jogurt"], ["Sahne", "śmietana"], ["Öl", "olej"],
+      ["Kartoffeln", "ziemniaki"], ["Kartoffel", "ziemniaki"], ["Reis", "ryż"], ["Nudeln", "makaron"],
+      ["Brot", "chleb"], ["Brötchen", "bułka"], ["Mehl", "mąka"], ["Haferflocken", "płatki owsiane"],
+      ["Tomaten", "pomidory"], ["Tomate", "pomidory"], ["Gurke", "ogórek"], ["Zwiebel", "cebula"],
+      ["Knoblauch", "czosnek"], ["Karotten", "marchew"], ["Karotte", "marchew"], ["Möhren", "marchew"],
+      ["Brokkoli", "brokuły"], ["Spinat", "szpinak"], ["Salat", "sałata"], ["Äpfel", "jabłko"],
+      ["Apfel", "jabłko"], ["Bananen", "banan"], ["Banane", "banan"], ["Bohnen", "fasola"],
+      ["Kichererbsen", "ciecierzyca"], ["Linsen", "soczewica"], ["Mais", "kukurydza"],
+      ["Erbsen", "groszek"], ["Zucker", "cukier"], ["Honig", "miód"], ["Walnüsse", "orzechy włoskie"],
+      ["Mandeln", "migdały"],
+
+      ["pechuga de pollo", "pierś z kurczaka"], ["carne molida de res", "wołowina mielona"],
+      ["carne picada de ternera", "wołowina mielona"], ["arroz cocido", "ryż gotowany"],
+      ["pasta cocida", "makaron gotowany"], ["pollo", "kurczak"], ["carne de res", "wołowina"],
+      ["ternera", "wołowina"], ["cerdo", "wieprzowina"], ["jamón", "szynka"],
+      ["salchichas", "kiełbasa"], ["salchicha", "kiełbasa"], ["tocino", "boczek"],
+      ["salmón", "łosoś"], ["atún", "tuńczyk"], ["huevos", "jajka"], ["huevo", "jajka"],
+      ["leche", "mleko"], ["queso", "ser"], ["yogur", "jogurt"], ["nata", "śmietana"],
+      ["crema", "śmietana"], ["mantequilla", "masło"], ["aceite", "olej"],
+      ["patatas", "ziemniaki"], ["patata", "ziemniaki"], ["papas", "ziemniaki"], ["papa", "ziemniaki"],
+      ["arroz", "ryż"], ["panecillo", "bułka"], ["pan", "chleb"], ["harina", "mąka"],
+      ["avena", "płatki owsiane"], ["tomates", "pomidory"], ["tomate", "pomidory"],
+      ["pepino", "ogórek"], ["cebolla", "cebula"], ["ajo", "czosnek"],
+      ["zanahorias", "marchew"], ["zanahoria", "marchew"], ["pimiento", "papryka"],
+      ["brócoli", "brokuły"], ["espinacas", "szpinak"], ["lechuga", "sałata"],
+      ["manzana", "jabłko"], ["plátano", "banan"], ["aguacate", "awokado"],
+      ["frijoles", "fasola"], ["alubias", "fasola"], ["garbanzos", "ciecierzyca"],
+      ["lentejas", "soczewica"], ["maíz", "kukurydza"], ["guisantes", "groszek"],
+      ["azúcar", "cukier"], ["miel", "miód"], ["nueces", "orzechy włoskie"], ["almendras", "migdały"],
+
+      ["blanc de poulet", "pierś z kurczaka"], ["poitrine de poulet", "pierś z kurczaka"],
+      ["bœuf haché", "wołowina mielona"], ["riz cuit", "ryż gotowany"],
+      ["pâtes cuites", "makaron gotowany"], ["poulet", "kurczak"], ["bœuf", "wołowina"],
+      ["porc", "wieprzowina"], ["jambon", "szynka"], ["saucisses", "kiełbasa"],
+      ["saucisse", "kiełbasa"], ["lard", "boczek"], ["saumon", "łosoś"], ["thon", "tuńczyk"],
+      ["œufs", "jajka"], ["œuf", "jajka"], ["oeufs", "jajka"], ["oeuf", "jajka"],
+      ["lait", "mleko"], ["fromage", "ser"], ["yaourt", "jogurt"], ["crème", "śmietana"],
+      ["beurre", "masło"], ["huile", "olej"], ["pommes de terre", "ziemniaki"],
+      ["pomme de terre", "ziemniaki"], ["riz", "ryż"], ["pâtes", "makaron"],
+      ["petit pain", "bułka"], ["pain", "chleb"], ["farine", "mąka"],
+      ["flocons d’avoine", "płatki owsiane"], ["avoine", "płatki owsiane"],
+      ["tomates", "pomidory"], ["tomate", "pomidory"], ["concombre", "ogórek"],
+      ["oignon", "cebula"], ["ail", "czosnek"], ["carottes", "marchew"], ["carotte", "marchew"],
+      ["poivron", "papryka"], ["brocoli", "brokuły"], ["épinards", "szpinak"],
+      ["laitue", "sałata"], ["pomme", "jabłko"], ["banane", "banan"], ["avocat", "awokado"],
+      ["haricots", "fasola"], ["pois chiches", "ciecierzyca"], ["lentilles", "soczewica"],
+      ["maïs", "kukurydza"], ["petits pois", "groszek"], ["sucre", "cukier"],
+      ["miel", "miód"], ["noix", "orzechy włoskie"], ["amandes", "migdały"]
+    ].sort((a, b) => b[0].length - a[0].length);
+    return swaps.reduce(
+      (value, pair) => replaceNutritionTerm(value, pair[0], pair[1]),
+      String(text || "")
+    );
+  }
+  function localizedNutritionBadge(text) {
+    const canonical = canonicalNutritionText(text);
+    const nutrition = window.Snap2CookNutrition;
+    if (!nutrition || !nutrition.estimateRecipe) {
+      if (!nutrition || !nutrition.renderNutrition) return null;
+      const badge = nutrition.renderNutrition(canonical);
+      if (!badge) return null;
+      badge.textContent = badge.textContent
+        .replace(/^🥗\s*/, "")
+        .replace(/Wartości odżywcze \(szacunek\): ok\./g, "≈")
+        .replace(/białko/g, t("protein"))
+        .replace(/tłuszcz/g, t("fat"))
+        .replace(/węgle/g, t("carbs"))
+        .replace(/na całe danie; na porcję \((\d+)\): ok\./g,
+          t("total") + "; " + t("perServing", { count: "$1" }) + ": ≈")
+        .replace(/\(nie policzono:[^)]*\)/g, "")
+        .trim();
+      return badge;
+    }
+    const estimate = nutrition.estimateRecipe(canonical);
+    if (!estimate.matched) return null;
+    const format = (value) => Math.round(value).toLocaleString(LOCALES[currentLanguage]);
+    const totals = estimate.totals;
+    let label = "≈ " + format(totals.kcal) + " kcal · " +
+      t("protein") + " " + format(totals.protein) + " g · " +
+      t("fat") + " " + format(totals.fat) + " g · " +
+      t("carbs") + " " + format(totals.carbs) + " g";
+    if (estimate.servings && estimate.servings > 1) {
+      label += " " + t("total") + "; " +
+        t("perServing", { count: estimate.servings }) + ": ≈ " +
+        format(totals.kcal / estimate.servings) + " kcal · " +
+        t("protein") + " " + format(totals.protein / estimate.servings) + " g · " +
+        t("fat") + " " + format(totals.fat / estimate.servings) + " g · " +
+        t("carbs") + " " + format(totals.carbs / estimate.servings) + " g";
+    }
+    const badge = document.createElement("div");
+    badge.className = "nutrition-badge";
+    badge.textContent = label;
     return badge;
   }
   function createRecipeCard(text, key) {
@@ -878,7 +1271,7 @@ Add nothing outside this format.
     number.textContent = String(Number(key) + 1);
     const title = document.createElement("h3");
     title.className = "recipe-title";
-    title.textContent = firstLine || "Dish";
+    title.textContent = firstLine || t("dish");
     top.appendChild(number);
     top.appendChild(title);
     const body = document.createElement("div");
@@ -887,7 +1280,7 @@ Add nothing outside this format.
     const btn = document.createElement("button");
     btn.className = "recipe-toggle";
     btn.type = "button";
-    btn.setAttribute("aria-label", "Done");
+    btn.setAttribute("aria-label", t("done"));
     btn.innerHTML = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m10 25 9 9 19-21" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function updateUI() {
       card.classList.toggle("done", !!recipeState[key]);
@@ -901,9 +1294,7 @@ Add nothing outside this format.
     card.appendChild(top);
     card.appendChild(body);
     if (window.Snap2CookNutrition) {
-      const badge = englishNutritionBadge(
-        window.Snap2CookNutrition.renderNutrition(nutritionLegacyText(text))
-      );
+      const badge = localizedNutritionBadge(text);
       if (badge) {
         const parts = badge.textContent.split(/\s*[·|•;]\s*/).filter(Boolean);
         if (parts.length > 1) {
@@ -925,20 +1316,21 @@ Add nothing outside this format.
     return card;
   }
 
-  // Keep the existing ad behaviour, with English placeholder copy.
+  // Keep the existing ad behaviour, with copy in the selected language.
   function translateAdCopy(root) {
     if (!root || !root.querySelectorAll) return;
     root.querySelectorAll("[data-ad-slot]").forEach((slot) => {
-      if (/Reklama|Miejsce/.test(slot.textContent)) slot.textContent = "Ad";
-      if (slot.getAttribute("aria-label") !== "Ad") slot.setAttribute("aria-label", "Ad");
+      if (slot.textContent !== t("ad")) slot.textContent = t("ad");
+      if (slot.getAttribute("aria-label") !== t("ad")) slot.setAttribute("aria-label", t("ad"));
     });
     root.querySelectorAll(".ad-interstitial-overlay").forEach((overlay) => {
-      if (overlay.getAttribute("aria-label") !== "Ad") overlay.setAttribute("aria-label", "Ad");
+      if (overlay.getAttribute("aria-label") !== t("ad")) overlay.setAttribute("aria-label", t("ad"));
       overlay.querySelectorAll("p").forEach((p) => {
-        if (/Reklama|Snap2Cook jest/.test(p.textContent)) p.textContent = "Ad";
+        const label = p.classList.contains("ad-interstitial-note") ? t("adNote") : t("adFull");
+        if (p.textContent !== label) p.textContent = label;
       });
       overlay.querySelectorAll("button").forEach((btn) => {
-        if (/Zamknij/.test(btn.textContent)) btn.textContent = "Close";
+        if (btn.textContent !== t("close")) btn.textContent = t("close");
       });
     });
   }
@@ -949,8 +1341,7 @@ Add nothing outside this format.
   }
   document.addEventListener("DOMContentLoaded", () => translateAdCopy(document));
 
-  renderPreview();
-  updateManualBadge();
+  applyLanguage(currentLanguage, false);
 </script>
 </body>
 </html>
