@@ -6,54 +6,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <style>
-:root{--bg:#faf7f1;--card:#fff;--ink:#20241f;--muted:#687068;--line:#e4ddd2;--green:#176b4d;--orange:#e85d0c;--red:#c62828}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.55}
-.app{width:min(100%,720px);margin:0 auto;padding:28px 16px 48px}
-header{margin:8px 2px 24px}header h1{font-size:2.4rem;line-height:1.05;margin:0 0 10px;letter-spacing:-.03em}header p{margin:0;color:var(--muted);font-size:1.05rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:0 0 18px}
-h2{font-size:1.35rem;margin:0 0 8px}.hint{color:var(--muted);margin:0 0 18px}
-.picker-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.picker-btn{display:flex;align-items:center;justify-content:center;min-height:64px;padding:14px;border-radius:16px;color:#fff;font-weight:800;text-align:center;cursor:pointer}
-.picker-btn.gallery{background:var(--green)}.picker-btn.camera{background:var(--orange)}
-.photo-count{font-weight:800;margin:14px 0 4px}.progress{height:6px;background:#eee5d8;border-radius:99px;overflow:hidden}.progress-bar{height:100%;width:0;background:var(--green)}
-label{display:block;font-weight:750;margin:24px 0 8px}textarea,input{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}textarea{min-height:128px;resize:vertical}
-button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:15px 18px;cursor:pointer}#analyzeBtn{width:100%;min-height:62px;background:var(--green);color:#fff;font-size:1.1rem;margin-top:18px}#analyzeBtn:disabled{opacity:.5}.btn-secondary{background:transparent;color:var(--muted);width:100%;margin-top:6px}
-.status{min-height:28px;margin-top:12px;color:var(--muted)}.status.error{color:var(--red);font-weight:750}.counter{color:var(--muted);font-size:.9rem}
+:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#20241f;--muted:#6b7168;--line:#e7ddcd;--green:#176b4d;--green2:#dff2e5;--orange:#e85d0c;--orange2:#ffe7d6;--red:#c62828;--shadow:0 14px 36px rgba(74,55,25,.10)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#fff4d8 0,transparent 34rem),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5}
+.app{width:min(100%,760px);margin:0 auto;padding:22px 16px 46px}
+.hero{display:flex;align-items:center;gap:18px;margin:4px 2px 20px}.hero-art{flex:0 0 112px;width:112px;height:112px;border-radius:32px;background:linear-gradient(145deg,#fff,#ffe9c9);box-shadow:var(--shadow);display:grid;place-items:center}.hero-art svg{width:88px;height:88px}
+header h1{font-size:2.55rem;line-height:1;margin:0;letter-spacing:-.04em}header p{margin:8px 0 0;color:var(--muted);font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px;margin:0 0 18px;box-shadow:var(--shadow)}
+.section-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}.section-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--green2);flex:0 0 auto}.section-icon svg{width:30px;height:30px}h2{font-size:1.35rem;margin:0}
+.picker-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.picker-btn{min-height:150px;padding:18px;border-radius:24px;color:#fff;font-weight:850;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:transform .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}.picker-btn:active{transform:scale(.98)}.picker-btn svg{width:64px;height:64px}.picker-btn.gallery{background:linear-gradient(145deg,#1d7a56,#14573f)}.picker-btn.camera{background:linear-gradient(145deg,#f06a16,#d94f04)}
+.photo-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 2px 8px}.photo-count{font-weight:850}.photo-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.photo-dot{width:10px;height:10px;border-radius:50%;background:#e5dac8}.photo-dot.on{background:var(--green)}.progress{display:none}
+.manual-box{margin-top:20px;background:#fff8ec;border:1.5px dashed #e2c99f;border-radius:22px;padding:16px}.manual-head{display:flex;align-items:center;gap:10px;font-weight:850;margin-bottom:10px}.manual-head svg{width:30px;height:30px}textarea,input{width:100%;font:inherit;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink)}textarea{min-height:104px;resize:vertical}
+.quick-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.quick-chip{width:auto;margin:0;padding:8px 12px;border-radius:999px;background:#fff;border:1px solid #ead9bd;color:#5b4630;font-size:.92rem}
+button{font:inherit;font-weight:850;border:0;border-radius:18px;padding:15px 18px;cursor:pointer}#analyzeBtn{width:100%;min-height:72px;background:linear-gradient(145deg,#1d7a56,#14573f);color:#fff;font-size:1.18rem;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 12px 24px rgba(23,107,77,.22)}#analyzeBtn svg{width:34px;height:34px}#analyzeBtn:disabled{opacity:.5}.btn-secondary{background:transparent;color:var(--muted);width:100%;margin-top:4px}
+.status{min-height:28px;margin-top:10px;color:var(--muted);text-align:center}.status.error{color:var(--red);font-weight:750}.counter{color:var(--muted);font-size:.9rem;text-align:center}
 .visually-hidden{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.preview-multi{display:none;flex-wrap:wrap;gap:8px;margin-top:14px}.preview-thumb{position:relative;width:calc(33.333% - 6px);aspect-ratio:1;overflow:hidden;border-radius:12px;background:#eee}.preview-thumb img{width:100%;height:100%;object-fit:cover;display:block}.preview-remove{position:absolute;top:5px;right:5px;width:32px;height:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.78);color:#fff}
-.result-box{padding:18px 0;border-top:1px solid var(--line);white-space:pre-wrap}.result-box:first-of-type{border-top:0}.result-box h3{margin:0 0 12px;font-size:1.1rem}.result-box ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.result-box li{background:#f3f7f3;border-radius:10px;padding:10px 12px}
-.empty-state{color:var(--muted);padding:8px 0}.empty-state strong{display:block;color:var(--ink)}
-.recipe-card{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;white-space:normal}.recipe-card.done{background:#eef8f1}.recipe-text{white-space:pre-wrap}.recipe-toggle{background:#e8f5ec;color:var(--green);margin-top:14px}.nutrition-badge{background:#eef8f1;border-radius:12px;padding:12px;margin-top:14px}
+.preview-multi{display:none;flex-wrap:wrap;gap:9px;margin-top:14px}.preview-thumb{position:relative;width:calc(33.333% - 6px);aspect-ratio:1;overflow:hidden;border-radius:16px;background:#eee}.preview-thumb img{width:100%;height:100%;object-fit:cover;display:block}.preview-remove{position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(0,0,0,.78);color:#fff}
+.result-box{padding:18px 0;border-top:1px solid var(--line)}.result-box:first-of-type{border-top:0}.result-title{display:flex;align-items:center;gap:10px;margin:0 0 14px}.result-title svg{width:32px;height:32px}.result-box h3{margin:0;font-size:1.12rem}
+.product-chips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:9px}.product-chips li{display:flex;align-items:center;gap:8px;background:var(--green2);border-radius:999px;padding:9px 13px;font-weight:700}.product-chips li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green)}
+.empty-state{min-height:132px;border:1.5px dashed var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:18px}.empty-state svg{width:62px;height:62px}.empty-state strong{color:var(--ink);font-size:1.05rem}
+.recipe-card{position:relative;border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px;background:#fff;overflow:hidden}.recipe-card::before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--orange)}.recipe-card.done{background:#eef8f1}.recipe-card.done::before{background:var(--green)}.recipe-number{width:42px;height:42px;border-radius:50%;background:var(--orange2);color:#9a3d00;display:grid;place-items:center;font-weight:900;margin-bottom:12px}.recipe-title{font-size:1.25rem;line-height:1.25;margin:0 0 12px}.recipe-text{white-space:pre-wrap}.recipe-toggle{background:var(--green2);color:var(--green);margin-top:16px}
+.nutrition-badge{margin-top:16px}.nutrition-chips{display:flex;flex-wrap:wrap;gap:8px}.nutrition-chip{background:#eef8f1;border:1px solid #cfe8d8;border-radius:999px;padding:8px 11px;font-weight:750;font-size:.94rem}
 .ad-slot{margin:0 0 18px;color:#999;text-align:center;font-size:.85rem}details{color:var(--muted)}summary{cursor:pointer;font-weight:750;padding:8px 0}.debug-area{font-family:ui-monospace,monospace;font-size:.8rem;max-height:200px;overflow:auto;background:#20241f;color:#d9f99d;border-radius:12px;padding:12px;white-space:pre-wrap}
 .ad-interstitial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}.ad-interstitial-box{background:#fff;border-radius:20px;padding:24px;max-width:420px;text-align:center}
-@media(max-width:520px){.app{padding:20px 12px 40px}.card{padding:18px}.picker-row{grid-template-columns:1fr}.picker-btn{min-height:60px}header h1{font-size:2.1rem}}
+@media(max-width:560px){.app{padding:16px 12px 40px}.hero-art{flex-basis:88px;width:88px;height:88px;border-radius:26px}.hero-art svg{width:68px;height:68px}header h1{font-size:2.15rem}.card{padding:18px;border-radius:24px}.picker-btn{min-height:132px;padding:14px}.picker-btn svg{width:54px;height:54px}}
 </style>
 </head>
 <body>
 <main class="app">
-<header><h1>Snap2Cook</h1><p>Dodaj zdjęcia albo wpisz składniki. Dostaniesz 3 proste przepisy.</p></header>
+<header class="hero">
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 96 96" fill="none"><path d="M18 42h60l-6 34H24L18 42Z" fill="#176b4d"/><path d="M14 42c8-16 22-24 34-24s26 8 34 24" stroke="#e85d0c" stroke-width="7" stroke-linecap="round"/><circle cx="35" cy="31" r="9" fill="#f4b942"/><circle cx="55" cy="25" r="11" fill="#d94f04"/><path d="M63 18c7-7 15-7 19-6-1 6-5 13-14 14" fill="#2e9e62"/><path d="M31 58h34M34 68h28" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+  </div>
+  <div><h1>Snap2Cook</h1><p>Zdjęcie lub lista → 3 przepisy</p></div>
+</header>
 <div class="ad-slot" data-ad-slot="banner-top"></div>
-<section class="card">
-<h2>Co masz w kuchni?</h2>
-<div class="picker-row">
-<label class="picker-btn gallery" for="imageInput">Wybierz zdjęcia</label>
-<label class="picker-btn camera" for="cameraInput">Zrób zdjęcie</label>
-</div>
-<input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple aria-label="Wybierz zdjęcia z galerii">
-<input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Zrób zdjęcie aparatem">
-<div class="photo-count" id="photoCounter">0 / 15 zdjęć</div>
-<div class="progress" aria-hidden="true"><div class="progress-bar" id="photoProgress"></div></div>
-<div class="preview-multi" id="imagePreview"></div>
-<label for="manualIngredients">Dopisz składniki ręcznie</label>
-<textarea id="manualIngredients" maxlength="2000" placeholder="Np. 2 jajka, ser 100 g, mleko"></textarea>
-<button type="button" id="analyzeBtn">Znajdź przepisy</button>
-<button type="button" id="clearBtn" class="btn-secondary">Wyczyść</button>
-<div id="status" class="status" aria-live="polite"></div>
-<div id="usageCounter" class="counter"></div>
+<section class="card" aria-label="Dodaj składniki">
+  <div class="section-head">
+    <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="8" y="5" width="32" height="38" rx="7" fill="#176b4d"/><path d="M8 19h32" stroke="#fff" stroke-width="4"/><circle cx="34" cy="13" r="2.5" fill="#fff"/><circle cx="34" cy="27" r="2.5" fill="#fff"/></svg></span>
+    <h2>Co masz?</h2>
+  </div>
+  <div class="picker-row">
+    <label class="picker-btn gallery" for="imageInput">
+      <svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><rect x="7" y="10" width="58" height="52" rx="10" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4"/><circle cx="24" cy="25" r="6" fill="#ffd166"/><path d="M12 56 29 39l11 10 8-7 12 14" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Galeria</span>
+    </label>
+    <label class="picker-btn camera" for="cameraInput">
+      <svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><path d="M12 25h10l5-8h18l5 8h10a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V31a6 6 0 0 1 6-6Z" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4"/><circle cx="36" cy="42" r="13" stroke="#fff" stroke-width="5"/><circle cx="36" cy="42" r="5" fill="#fff"/></svg>
+      <span>Aparat</span>
+    </label>
+  </div>
+  <input class="visually-hidden" type="file" id="imageInput" accept="image/*" multiple aria-label="Wybierz zdjęcia z galerii">
+  <input class="visually-hidden" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Zrób zdjęcie aparatem">
+  <div class="photo-meta"><div class="photo-count" id="photoCounter">0 / 15 zdjęć</div><div class="photo-dots" id="photoDots" aria-hidden="true"></div></div>
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="photoProgress"></div></div>
+  <div class="preview-multi" id="imagePreview"></div>
+
+  <div class="manual-box">
+    <label class="manual-head" for="manualIngredients">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#fff" stroke="#e85d0c" stroke-width="3"/><path d="M17 17h14M17 25h14M17 33h9" stroke="#176b4d" stroke-width="4" stroke-linecap="round"/><path d="m31 34 8-8 4 4-8 8-5 1 1-5Z" fill="#f4b942"/></svg>
+      <span>Dopisz ręcznie</span>
+    </label>
+    <textarea id="manualIngredients" maxlength="2000" placeholder="2 jajka, ser 100 g, mleko…"></textarea>
+    <div class="quick-chips" aria-label="Szybkie składniki">
+      <button type="button" class="quick-chip" data-ingredient="jajka">🥚 jajka</button>
+      <button type="button" class="quick-chip" data-ingredient="mleko">🥛 mleko</button>
+      <button type="button" class="quick-chip" data-ingredient="ser">🧀 ser</button>
+      <button type="button" class="quick-chip" data-ingredient="chleb">🍞 chleb</button>
+      <button type="button" class="quick-chip" data-ingredient="pomidory">🍅 pomidory</button>
+      <button type="button" class="quick-chip" data-ingredient="kurczak">🍗 kurczak</button>
+    </div>
+  </div>
+
+  <button type="button" id="analyzeBtn">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M14 25a9 9 0 1 1 5-16 11 11 0 0 1 10 0 9 9 0 1 1 5 16v7H14v-7Z" fill="#fff"/><path d="M14 36h20v6H14v-6Z" fill="#ffd166"/></svg>
+    <span>Znajdź przepisy</span>
+  </button>
+  <button type="button" id="clearBtn" class="btn-secondary">Wyczyść</button>
+  <div id="status" class="status" aria-live="polite"></div>
+  <div id="usageCounter" class="counter"></div>
 </section>
-<section class="card">
-<h2>Wynik</h2>
-<div class="result-box"><h3>Produkty</h3><div id="productsContent"><div class="empty-state"><strong>Jeszcze pusto</strong>Dodaj zdjęcia lub składniki powyżej.</div></div></div>
-<div class="result-box"><h3>Przepisy</h3><div id="recipesContent"><div class="empty-state"><strong>Przepisy pojawią się tutaj</strong></div></div></div>
+
+<section class="card" aria-label="Wynik">
+  <div class="result-box">
+    <div class="result-title"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 16h28l-3 25H13L10 16Z" fill="#176b4d"/><path d="M17 16a7 7 0 0 1 14 0" stroke="#e85d0c" stroke-width="4" stroke-linecap="round"/></svg><h3>Produkty</h3></div>
+    <div id="productsContent"><div class="empty-state"><svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="27" stroke="#d8c9ae" stroke-width="5"/><path d="M22 38c5 6 23 6 28 0" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="29" r="3" fill="#e85d0c"/><circle cx="45" cy="29" r="3" fill="#e85d0c"/></svg><strong>Jeszcze pusto</strong></div></div>
+  </div>
+  <div class="result-box">
+    <div class="result-title"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 10c7-3 13-2 14 2v26c-1-4-7-5-14-2V10Z" fill="#e85d0c"/><path d="M38 10c-7-3-13-2-14 2v26c1-4 7-5 14-2V10Z" fill="#f4b942"/></svg><h3>Przepisy</h3></div>
+    <div id="recipesContent"><div class="empty-state"><svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><path d="M16 30h40l-5 25H21L16 30Z" fill="#dff2e5"/><path d="M13 30c7-13 18-19 23-19s16 6 23 19" stroke="#176b4d" stroke-width="6" stroke-linecap="round"/><path d="M28 43h16" stroke="#e85d0c" stroke-width="5" stroke-linecap="round"/></svg><strong>Tu pojawią się dania</strong></div></div>
+  </div>
 </section>
 <div class="ad-slot" data-ad-slot="banner-bottom"></div>
 <details><summary>Ustawienia techniczne</summary>
@@ -82,6 +123,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:15px 18p
     const usageCounterEl = document.getElementById("usageCounter");
     const photoCounterEl = document.getElementById("photoCounter");
     const photoProgressEl = document.getElementById("photoProgress");
+    const photoDotsEl = document.getElementById("photoDots");
     const manualIngredientsInput = document.getElementById("manualIngredients");
     const imagePreview = document.getElementById("imagePreview");
 
@@ -108,6 +150,14 @@ button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:15px 18p
     function updatePhotoCounter() {
       photoCounterEl.textContent = selectedFiles.length + " / " + MAX_PHOTOS + " zdjęć";
       photoProgressEl.style.width = Math.min(100, selectedFiles.length / MAX_PHOTOS * 100) + "%";
+      if (photoDotsEl) {
+        photoDotsEl.innerHTML = "";
+        for (let i = 0; i < MAX_PHOTOS; i++) {
+          const dot = document.createElement("span");
+          dot.className = "photo-dot" + (i < selectedFiles.length ? " on" : "");
+          photoDotsEl.appendChild(dot);
+        }
+      }
     }
 
     function parseManualIngredients() {
@@ -127,6 +177,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:15px 18p
     function emptyState(title, text) {
       const wrap = document.createElement("div");
       wrap.className = "empty-state";
+      wrap.innerHTML = '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="27" stroke="#d8c9ae" stroke-width="5"/><path d="M22 38c5 6 23 6 28 0" stroke="#176b4d" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="29" r="3" fill="#e85d0c"/><circle cx="45" cy="29" r="3" fill="#e85d0c"/></svg>';
       const inner = document.createElement("div");
       const strong = document.createElement("strong");
       strong.textContent = title;
@@ -205,6 +256,16 @@ button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:15px 18p
         setStatus("Wybrano zdjęć: " + selectedFiles.length);
       }
     }
+    document.querySelectorAll(".quick-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const ingredient = chip.dataset.ingredient;
+        const current = parseManualIngredients();
+        if (!current.some((item) => item.toLocaleLowerCase("pl-PL") === ingredient)) {
+          manualIngredientsInput.value = current.concat(ingredient).join(", ");
+        }
+        manualIngredientsInput.focus();
+      });
+    });
     imageInput.addEventListener("change", () => addFiles(imageInput));
     cameraInput.addEventListener("change", () => addFiles(cameraInput));
 
@@ -542,6 +603,7 @@ Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
       }
 
       const ul = document.createElement("ul");
+      ul.className = "product-chips";
       items.forEach((item) => {
         const li = document.createElement("li");
         li.textContent = item;
@@ -591,9 +653,18 @@ Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
       const card = document.createElement("div");
       card.className = "recipe-card";
 
+      const cleanText = String(text).replace(/\*\*/g, "").replace(/^#{1,3}\s*/gm, "").trim();
+      const lines = cleanText.split(/\r?\n/);
+      const firstLine = (lines.shift() || "").replace(/^\d+[.)]\s*/, "").trim();
+      const number = document.createElement("div");
+      number.className = "recipe-number";
+      number.textContent = String(Number(key) + 1);
+      const title = document.createElement("h4");
+      title.className = "recipe-title";
+      title.textContent = firstLine || "Danie";
       const body = document.createElement("div");
       body.className = "recipe-text";
-      body.textContent = String(text).replace(/\*\*/g, "").replace(/^#{1,3}\s*/gm, "");
+      body.textContent = lines.join("\n").trim();
 
       const btn = document.createElement("button");
       btn.className = "recipe-toggle";
@@ -617,10 +688,27 @@ Nie dodawaj nic poza tym formatem (żadnych wstępów, podsumowań, komentarzy).
 
       updateUI();
 
+      card.appendChild(number);
+      card.appendChild(title);
       card.appendChild(body);
       if (window.Snap2CookNutrition) {
         const badge = window.Snap2CookNutrition.renderNutrition(text);
-        if (badge) card.appendChild(badge);
+        if (badge) {
+          const parts = badge.textContent.replace(/^🥗\s*/, "").split(/\s*[·|•]\s*/).filter(Boolean);
+          if (parts.length > 1) {
+            badge.textContent = "";
+            const chips = document.createElement("div");
+            chips.className = "nutrition-chips";
+            parts.forEach((part) => {
+              const chip = document.createElement("span");
+              chip.className = "nutrition-chip";
+              chip.textContent = part;
+              chips.appendChild(chip);
+            });
+            badge.appendChild(chips);
+          }
+          card.appendChild(badge);
+        }
       }
       card.appendChild(btn);
       return card;
